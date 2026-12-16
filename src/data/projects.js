@@ -302,10 +302,7 @@ User ko kabhi control variant flash nahi dikhna chahiye before showing actual va
 
 Developers should be able to add experiments without complex setup:
 
-```jsx
-const variant = useExperiment('button_color');
-return variant === 'green' ? <GreenButton /> : <PurpleButton />;
-```
+
 
 Clean, simple.
 
@@ -745,17 +742,7 @@ Solution:
 
 Developer experience matters:
 
-```jsx
-// Bad SDK:
-Zence.getInstance().getTracker().trackEvent({
-  eventName: 'product_view',
-  eventCategory: 'ecommerce',
-  eventProperties: { productId: '123', ...}
-});
 
-// Good SDK:
-Zence.track('product_view', { productId: '123' });
-```
 
 Simple, clean, intuitive.
 
@@ -763,11 +750,7 @@ Simple, clean, intuitive.
 
 Instead of throwing errors to client apps:
 
-```jsx
-// Silent failure with log:
-Zence.track('event', {});
-// Logs warning, continues gracefully
-```
+
 
 Shouldn't crash client apps.
 
@@ -1847,22 +1830,7 @@ Firebase Realtime Database:
 
 **Data structure:**
 
-```
-{
-  "chatRooms": {
-    "room123": {
-      "name": "General Chat",
-      "messages": {
-        "msg1": {
-          "senderId": "user456",
-          "text": "Hello!",
-          "timestamp": 1699900000000
-        }
-      }
-    }
-  }
-}
-```
+
 
 Messages stored as children of chat room ID.
 
@@ -1990,18 +1958,7 @@ Personal room: only 2 users.
 
 Solution — Firebase Security Rules:
 
-```
-{
-  "rules": {
-    "chatRooms": {
-      "$roomId": {
-        ".read": "auth != null && (root.child('rooms/'+$roomId+'/type').val() == 'universal' || root.child('rooms/'+$roomId+'/participants/'+auth.uid).exists())",
-        ".write": "auth != null && (root.child('rooms/'+$roomId+'/type').val() == 'universal' || root.child('rooms/'+$roomId+'/participants/'+auth.uid).exists())"
-      }
-    }
-  }
-}
-```
+
 
 Secure at database level, not just UI level.
 
