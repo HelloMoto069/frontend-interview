@@ -3478,21 +3478,7 @@ npx eas update:configure
 eas update --branch production --message "Fix cart bug"
 
 **App automatically checks on launch:**
-```javascript
-import * as Updates from 'expo-updates';
 
-async function onFetchUpdateAsync() {
-  try {
-    const update = await Updates.checkForUpdateAsync();
-    if (update.isAvailable) {
-      await Updates.fetchUpdateAsync();
-      await Updates.reloadAsync();
-    }
-  } catch (error) {
-    console.error('Error fetching update:', error);
-  }
-}
-```
 
 **Channels:**
 - production — real users.
@@ -3509,10 +3495,7 @@ Previous update ko republish karo or roll back via EAS CLI.
 Pehla popular OTA solution. Microsoft ne 2024 me end-of-life announce kiya hai — production projects migrate kar rahe hain.
 
 Bare RN me milta hai purane codebases me:
-```javascript
-import CodePush from 'react-native-code-push';
-const MyApp = CodePush(App);
-```
+
 
 Install, sync, deploy — similar workflow. Abhi kaam karta hai but new projects me avoid karo.
 
