@@ -230,9 +230,7 @@ Combinators specificity count nahi karte, sirf selectors.
 **Universal (*), :not(), :where(), :is():**
 
 - `*` → 0.
-- `:not(X)` → X ki specificity use karta hai.
-- `:where(X)` → always 0 specificity (even if X is #id).
-- `:is(X)` → highest specificity from X.
+
 
 Example:
 :where(#header) .btn { ... } /* (0,0,1,0) — #header counts as 0 */
