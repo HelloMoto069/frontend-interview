@@ -64,7 +64,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   font-size: 15px;
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 a {
   color: var(--accent);
@@ -81,9 +81,11 @@ input, textarea {
 
 /* ---------- Layout ---------- */
 .app {
-  min-height: 100%;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .container {
   width: 100%;
@@ -93,17 +95,50 @@ input, textarea {
 }
 .main {
   flex: 1 1 auto;
-  padding: 18px 0 32px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Screen = a view (home or section) that fills main */
+.screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.screen-top {
+  flex-shrink: 0;
+  background: var(--bg);
+  padding: 14px 0 10px;
+  border-bottom: 1px solid var(--card-border);
+}
+.screen-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 0 24px;
+}
+/* Desktop split view disables outer scroll, children handle it */
+.screen-body.split {
+  overflow: hidden;
+  padding: 16px 0;
+}
+.section-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* ---------- Header ---------- */
 .header {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   z-index: 50;
   background: var(--header-bg);
   border-bottom: 1px solid var(--header-border);
-  backdrop-filter: saturate(140%) blur(8px);
 }
 .header-inner {
   display: flex;
@@ -189,14 +224,14 @@ input, textarea {
 /* ---------- Section cards (home grid) ---------- */
 .home-intro {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; margin: 10px 0 14px;
+  gap: 12px; margin: 0 0 10px;
 }
 .home-intro .label { color: var(--text-muted); font-size: 15px; }
 .section-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 14px;
-  margin-top: 18px;
+  margin-top: 4px;
 }
 .section-card {
   display: flex; align-items: center; gap: 12px;
@@ -236,7 +271,6 @@ input, textarea {
 /* ---------- Pills (questions) ---------- */
 .pill-grid {
   display: flex; flex-wrap: wrap; gap: 8px;
-  margin-top: 12px;
   width: 100%;
   max-width: 100%;
 }
@@ -347,36 +381,41 @@ input, textarea {
 .section-layout > * { min-width: 0; }
 .section-tools {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 .section-tools .count {
   color: var(--text-muted); font-size: 12px;
 }
 
-/* Desktop 2-column split */
+/* Desktop 2-column split: fixed frame, each column scrolls internally */
 @media (min-width: 900px) {
   .section-layout.has-selection {
     grid-template-columns: 360px minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
+    height: 100%;
+    min-height: 0;
+  }
+  .section-layout.has-selection .pill-col {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 6px;
   }
   .section-layout.has-selection .pill-grid {
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
     gap: 8px;
-    max-height: calc(100vh - 220px);
-    overflow-y: auto;
-    padding-right: 6px;
   }
   .section-layout.has-selection .pill {
     width: 100%;
     justify-content: space-between;
   }
   .section-layout.has-selection .right-panel {
-    position: sticky;
-    top: calc(var(--header-h) + 10px);
-    max-height: calc(100vh - 110px);
+    height: 100%;
+    min-height: 0;
     overflow-y: auto;
+    padding-right: 6px;
   }
 }
 
@@ -394,18 +433,19 @@ input, textarea {
 
 /* ---------- Footer ---------- */
 .footer {
+  flex-shrink: 0;
   border-top: 1px solid var(--header-border);
   background: var(--header-bg);
-  padding: 14px 0 16px;
+  padding: 10px 0 12px;
   text-align: center;
 }
-.footer .msg { color: var(--text); margin-bottom: 10px; font-size: 14px; }
+.footer .msg { color: var(--text); margin-bottom: 8px; font-size: 13px; }
 .footer .socials {
-  display: flex; justify-content: center; gap: 18px;
+  display: flex; justify-content: center; gap: 14px;
 }
 .footer .socials a {
   color: var(--text);
-  width: 34px; height: 34px;
+  width: 32px; height: 32px;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 999px;
   background: var(--chip-bg);

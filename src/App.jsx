@@ -85,26 +85,24 @@ export default function App() {
       />
 
       <main className="main">
-        <div className="container">
-          {screen === 'home' ? (
-            <HomeView
-              homeQuery={homeQuery}
-              setHomeQuery={setHomeQuery}
-              globalResults={globalResults}
-              onOpenSection={openSection}
-              onOpenResult={openResult}
-            />
-          ) : (
-            <SectionView
-              section={activeSectionMeta}
-              items={sectionItems}
-              query={sectionQuery}
-              setQuery={setSectionQuery}
-              selectedKey={selectedKey}
-              setSelectedKey={setSelectedKey}
-            />
-          )}
-        </div>
+        {screen === 'home' ? (
+          <HomeView
+            homeQuery={homeQuery}
+            setHomeQuery={setHomeQuery}
+            globalResults={globalResults}
+            onOpenSection={openSection}
+            onOpenResult={openResult}
+          />
+        ) : (
+          <SectionView
+            section={activeSectionMeta}
+            items={sectionItems}
+            query={sectionQuery}
+            setQuery={setSectionQuery}
+            selectedKey={selectedKey}
+            setSelectedKey={setSelectedKey}
+          />
+        )}
       </main>
 
       <Footer theme={theme} />
@@ -115,48 +113,56 @@ export default function App() {
 /* --------------- Home --------------- */
 function HomeView({ homeQuery, setHomeQuery, globalResults, onOpenSection, onOpenResult }) {
   return (
-    <>
-      <div className="home-intro">
-        <span className="label">Pick a section or search across everything</span>
-      </div>
-      <SearchBar
-        value={homeQuery}
-        onChange={setHomeQuery}
-        placeholder="Search across React, JS, TS, HR, Projects..."
-      />
-
-      {homeQuery ? (
-        <div style={{ marginTop: 18 }}>
-          <div className="row-between" style={{ marginBottom: 10 }}>
-            <span className="muted" style={{ fontSize: 13 }}>
-              {globalResults.length} result{globalResults.length !== 1 ? 's' : ''}
-            </span>
+    <div className="screen">
+      <div className="screen-top">
+        <div className="container">
+          <div className="home-intro">
+            <span className="label">Pick a section or search across everything</span>
           </div>
-          {globalResults.length === 0 ? (
-            <div className="empty">No match. Try different keywords.</div>
-          ) : (
-            <GroupedResults results={globalResults} onOpenResult={onOpenResult} />
+          <SearchBar
+            value={homeQuery}
+            onChange={setHomeQuery}
+            placeholder="Search across React, JS, TS, HR, Projects..."
+          />
+          {homeQuery && (
+            <div className="row-between" style={{ marginTop: 10 }}>
+              <span className="muted" style={{ fontSize: 13 }}>
+                {globalResults.length} result{globalResults.length !== 1 ? 's' : ''}
+              </span>
+            </div>
           )}
         </div>
-      ) : (
-        <div className="section-grid">
-          {SECTIONS.map((s) => (
-            <button
-              key={s.key}
-              className="section-card"
-              onClick={() => onOpenSection(s.key)}
-            >
-              <span className="ic" aria-hidden>{s.icon}</span>
-              <span style={{ flex: 1 }}>
-                <span className="title">{s.label}</span>
-                <span className="sub" style={{ display: 'block' }}>{s.sub}</span>
-              </span>
-              <span className="count">{(DATA[s.key] || []).length}</span>
-            </button>
-          ))}
+      </div>
+
+      <div className="screen-body">
+        <div className="container">
+          {homeQuery ? (
+            globalResults.length === 0 ? (
+              <div className="empty">No match. Try different keywords.</div>
+            ) : (
+              <GroupedResults results={globalResults} onOpenResult={onOpenResult} />
+            )
+          ) : (
+            <div className="section-grid">
+              {SECTIONS.map((s) => (
+                <button
+                  key={s.key}
+                  className="section-card"
+                  onClick={() => onOpenSection(s.key)}
+                >
+                  <span className="ic" aria-hidden>{s.icon}</span>
+                  <span style={{ flex: 1 }}>
+                    <span className="title">{s.label}</span>
+                    <span className="sub" style={{ display: 'block' }}>{s.sub}</span>
+                  </span>
+                  <span className="count">{(DATA[s.key] || []).length}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      )}
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -223,54 +229,62 @@ function SectionView({ section, items, query, setQuery, selectedKey, setSelected
   const hasSelection = isDesktop && !!selectedItem;
 
   return (
-    <>
-      <div className="section-tools">
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <SearchBar
-            value={query}
-            onChange={setQuery}
-            placeholder={`Search in ${section.label}...`}
-          />
-        </div>
-        <span className="count">{items.length} questions</span>
-      </div>
-
-      <div className={`section-layout ${hasSelection ? 'has-selection' : ''}`}>
-        <div>
-          <div className="pill-grid">
-            {items.length === 0 && (
-              <div className="empty" style={{ width: '100%' }}>Nothing matches your search in this section.</div>
-            )}
-            {items.map((it) => {
-              const isOpen = selectedKey === it.question;
-              return (
-                <React.Fragment key={it.question}>
-                  <button
-                    className={`pill ${isOpen ? 'active' : ''}`}
-                    onClick={() => togglePill(it.question)}
-                    aria-pressed={isOpen}
-                  >
-                    <span style={{ flex: 1, minWidth: 0 }}>{it.question}</span>
-                    {isDesktop && isOpen && <span aria-hidden style={{ marginLeft: 8 }}>→</span>}
-                  </button>
-                  {/* Mobile inline expansion */}
-                  {!isDesktop && isOpen && (
-                    <div style={{ width: '100%' }}>
-                      <AnswerPanel item={it} categoryLabel={section.label} />
-                    </div>
-                  )}
-                </React.Fragment>
-              );
-            })}
+    <div className="screen">
+      <div className="screen-top">
+        <div className="container">
+          <div className="section-tools">
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <SearchBar
+                value={query}
+                onChange={setQuery}
+                placeholder={`Search in ${section.label}...`}
+              />
+            </div>
+            <span className="count">{items.length} questions</span>
           </div>
         </div>
-
-        {isDesktop && (
-          <aside className="right-panel">
-            <AnswerPanel item={selectedItem} categoryLabel={section.label} />
-          </aside>
-        )}
       </div>
-    </>
+
+      <div className={`screen-body ${hasSelection ? 'split' : ''}`}>
+        <div className="container section-container">
+          <div className={`section-layout ${hasSelection ? 'has-selection' : ''}`}>
+            <div className="pill-col">
+              <div className="pill-grid">
+                {items.length === 0 && (
+                  <div className="empty" style={{ width: '100%' }}>Nothing matches your search in this section.</div>
+                )}
+                {items.map((it) => {
+                  const isOpen = selectedKey === it.question;
+                  return (
+                    <React.Fragment key={it.question}>
+                      <button
+                        className={`pill ${isOpen ? 'active' : ''}`}
+                        onClick={() => togglePill(it.question)}
+                        aria-pressed={isOpen}
+                      >
+                        <span style={{ flex: 1, minWidth: 0 }}>{it.question}</span>
+                        {isDesktop && isOpen && <span aria-hidden style={{ marginLeft: 8 }}>→</span>}
+                      </button>
+                      {/* Mobile inline expansion */}
+                      {!isDesktop && isOpen && (
+                        <div style={{ width: '100%' }}>
+                          <AnswerPanel item={it} categoryLabel={section.label} />
+                        </div>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </div>
+
+            {isDesktop && (
+              <aside className="right-panel">
+                <AnswerPanel item={selectedItem} categoryLabel={section.label} />
+              </aside>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
