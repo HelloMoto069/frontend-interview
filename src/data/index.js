@@ -6,9 +6,9 @@ import { css } from './css.js';
 import { reactQA } from './react.js';
 import { reactNative } from './reactNative.js';
 import { reduxQA } from './redux.js';
-// import { zustand } from './zustand.js';
-// import { node } from './node.js';
-// import { express } from './express.js';
+import { zustand } from './zustand.js';
+import { node } from './node.js';
+import { express } from './express.js';
 import { practical } from './practical.js';
 import { projects } from './projects.js';
 
@@ -22,9 +22,9 @@ export const SECTIONS = [
   { key: 'React',        label: 'React',          icon: '⚛️',  sub: 'Hooks, components, performance' },
   { key: 'React Native', label: 'React Native',   icon: '📱', sub: 'Core components, lists, perf' },
   { key: 'Redux',        label: 'Redux + Thunk',  icon: '🧰', sub: 'Store, actions, reducers, async' },
-  // { key: 'Zustand',      label: 'Zustand',        icon: '🐻', sub: 'Lightweight global state' },
-  // { key: 'Node',         label: 'Node.js',        icon: '🟢', sub: 'Event loop, modules, streams' },
-  // { key: 'Express',      label: 'Express.js',     icon: '🚂', sub: 'Routing, middleware, APIs' },
+  { key: 'Zustand',      label: 'Zustand',        icon: '🐻', sub: 'Lightweight global state' },
+  { key: 'Node',         label: 'Node.js',        icon: '🟢', sub: 'Event loop, modules, streams' },
+  { key: 'Express',      label: 'Express.js',     icon: '🚂', sub: 'Routing, middleware, APIs' },
   { key: 'Practical',    label: 'Practical Coding', icon: '🧪', sub: 'To-Do, Weather, Date/Time apps' },
 ];
 
@@ -38,8 +38,8 @@ export const DATA = {
   React: reactQA,
   'React Native': reactNative,
   Redux: reduxQA,
-  // Zustand: zustand,
-  // Node: node,
-  // Express: express,
+  Zustand: zustand,
+  Node: node,
+  Express: express,
   Practical: practical,
 };

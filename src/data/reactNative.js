@@ -3398,4 +3398,252 @@ if (status === 'granted') {
 }`,
   },
 
+  {
+    question: "OTA updates (Expo EAS Updates, CodePush)",
+    answer: `Over-the-air updates let you ship JavaScript and asset changes directly to installed apps without going through the App Store or Play Store review process.
+
+Two common tools:
+
+Expo EAS Updates integrates with Expo projects. You push a new JS bundle; devices receive it on next app launch or in the background and apply it. You can target channels and roll back.
+
+Microsoft CodePush is the older bare-RN option (deprecated in 2024, still works for now).
+
+Important constraints:
+Only JavaScript and assets can be updated this way — native code (new native modules, SDK bumps) still requires a native build and store release.
+
+Both stores allow OTA updates as long as they don't change the app's purpose or fundamental functionality. Follow platform policies.
+
+Good practice: version your updates, test on a staging channel first, and have a quick rollback plan.`,
+    hinglish: `OTA (Over-The-Air) updates React Native ka ek killer feature hai — store review bypass karke directly users ko updates deliver kar sakte hain. Native apps ka ek bada advantage hai yeh.
+
+**Problem jo solve karta hai:**
+
+**Traditional native app updates:**
+1. Fix likho.
+2. Build karo.
+3. Store (App Store / Play Store) pe submit.
+4. Review wait (1-7 days typical).
+5. Published.
+6. Users auto-update karne wait karte hain (kabhi kabhi days/weeks).
+
+Critical bug? 2 weeks user ke paas buggy app — business loss.
+
+**OTA ka solution:**
+
+Native code (Swift/Kotlin, native modules) change nahi hua — sirf JavaScript + assets (images, fonts, strings) change hue. Yeh content package karke directly server se deliver karte hain users ke app me.
+
+Flow:
+1. Dev team naya JS bundle banati hai.
+2. CDN pe upload.
+3. App start pe check karta hai: "naya bundle available?"
+4. Download aur next launch pe apply.
+5. Users instantly get fix — minutes instead of days.
+
+**Kya OTA update ho sakta hai:**
+
+**Allowed:**
+- JavaScript code (business logic, UI, bug fixes).
+- Images, fonts, static assets.
+- React components ki structure.
+- Styling.
+
+**Not allowed:**
+- Native code changes (iOS Swift, Android Kotlin).
+- New native modules (jaise naya camera library).
+- Upgraded RN version (minor patches fine kabhi kabhi, major no).
+- Permissions changes (Info.plist / AndroidManifest).
+
+Agar native changes chahiye to regular store release zaroori.
+
+**Store policies:**
+
+Apple aur Google OTA updates allow karte hain, but:
+- App ki "core purpose" ya "primary functionality" change nahi kar sakti.
+- Advertisements, data policies, security — compliance zaroori.
+- Executable code download nahi hona chahiye jo app functionality fundamentally alter kare.
+
+Fix bugs, polish UI, A/B test — sab allowed.
+
+**Tools:**
+
+**1. Expo EAS Updates (recommended, modern):**
+
+Expo projects (both managed aur bare) ke liye.
+
+**Setup:**
+npx expo install expo-updates
+npx eas update:configure
+
+**Publish update:**
+eas update --branch production --message "Fix cart bug"
+
+**App automatically checks on launch:**
+\`\`\`javascript
+import * as Updates from 'expo-updates';
+
+async function onFetchUpdateAsync() {
+  try {
+    const update = await Updates.checkForUpdateAsync();
+    if (update.isAvailable) {
+      await Updates.fetchUpdateAsync();
+      await Updates.reloadAsync();
+    }
+  } catch (error) {
+    console.error('Error fetching update:', error);
+  }
+}
+\`\`\`
+
+**Channels:**
+- production — real users.
+- staging — QA team.
+- preview — internal testing.
+
+Branches multiple deployments isolate karte hain.
+
+**Rollback:**
+Previous update ko republish karo or roll back via EAS CLI.
+
+**2. Microsoft CodePush (deprecated 2024):**
+
+Pehla popular OTA solution. Microsoft ne 2024 me end-of-life announce kiya hai — production projects migrate kar rahe hain.
+
+Bare RN me milta hai purane codebases me:
+\`\`\`javascript
+import CodePush from 'react-native-code-push';
+const MyApp = CodePush(App);
+\`\`\`
+
+Install, sync, deploy — similar workflow. Abhi kaam karta hai but new projects me avoid karo.
+
+**3. Self-hosted solutions:**
+
+Open source alternatives:
+- **react-native-update** (Chinese market popular).
+- **expo-updates self-hosted** — EAS use nahi karna to khud host karo.
+
+Complex setup but full control.
+
+**Expo updates architecture:**
+
+**Build process:**
+- expo export: JS + assets bundle banata hai.
+- Manifest file (JSON) with asset URLs, hashes, version info.
+- Upload to CDN.
+
+**Runtime:**
+- App launch pe manifest URL fetch.
+- Manifest ki version compare local se.
+- Newer hai to download new assets (incremental — sirf changed cheezein).
+- Save to local storage.
+- Next launch pe (ya setTimeout se current) apply.
+
+**Fingerprinting:**
+Native binary ka "runtime version" calculate hota hai (dependencies fingerprint). OTA update sirf same runtime version ke saath compatible. Mismatch pe app regular build se wait karta hai.
+
+**Common patterns:**
+
+**1. Check and apply on launch:**
+useEffect(() => {
+  onFetchUpdateAsync();
+}, []);
+
+**2. Prompt user before reload:**
+Immediate reload disruptive. Prompt dikhao:
+Alert.alert(
+  'Update Available',
+  'Restart to apply?',
+  [
+    { text: 'Later' },
+    { text: 'Restart', onPress: () => Updates.reloadAsync() }
+  ]
+);
+
+**3. Background check with reload on next launch:**
+Download in background, next time user app open kare to naya version.
+
+**4. Critical updates — force reload:**
+Urgent bug — immediate reload bina user choice.
+
+**Deployment workflow:**
+
+**Development:**
+- EAS Update to dev branch.
+- Dev team app me dev build.
+- Instant iteration.
+
+**Staging:**
+- Preview channel pe update.
+- QA team tests.
+
+**Production:**
+- Manual approval + staged rollout.
+- 5% users → 25% → 50% → 100%.
+- Monitor crash metrics.
+- Rollback ready.
+
+**Analytics integration:**
+
+Updates adopt rate track karo:
+- Users on latest version %.
+- Update success / fail rate.
+- Time to adopt.
+
+Sentry (error tracking) me "release" field update ID track karne ke liye.
+
+**Common gotchas:**
+
+**1. "runtime version" mismatch:**
+Native dependency change (naya library add) → runtime version badla → purane users OTA receive nahi karenge. Store release zaroori ab.
+
+**2. Breaking JS changes:**
+Naya bundle crashes karega native binary ke saath → users stuck. Pehle thoroughly test staging me.
+
+**3. Users on old builds:**
+Store release 1.5 ke time active users 1.4 pe hain. OTA update banayega 1.4 ko break. Sure ensure karo compatibility ya version gating.
+
+**4. Rollback complexity:**
+EAS Updates me rollback possible — previous version republish. But data migrations, state changes rollback nahi hoti automatic.
+
+**5. Store review:**
+Even OTA updates ki store review guidelines apply. Repeated OTA to fundamentally change app — rejection risk.
+
+**6. Large bundle size:**
+OTA download size matter karta hai mobile data pe. Keep bundle small, code splitting karo.
+
+**7. First launch after install:**
+OTA pe pehli launch abhi bhi store bundle use karta hai. Update next launch pe apply.
+
+**Best practices:**
+
+**1. Semantic versioning:**
+Clear version strategy — major.minor.patch for store, OTA for patches only.
+
+**2. Feature flags:**
+OTA update + remote feature flags (LaunchDarkly, Statsig) combo powerful — update code deploy karo, flag se gradually enable karo.
+
+**3. Monitoring:**
+Crash rate dekhe immediate OTA release ke baad — revert if spike.
+
+**4. Staged rollout:**
+Expo EAS Updates ab percentage rollout support karta hai — 5% → full.
+
+**5. Test on real devices:**
+Simulator vs real device differences subtle ho sakte hain.
+
+**6. OTA changelogs:**
+User ko batao kya naya hai — in-app banner ya optional release notes.
+
+**7. Rollback plan:**
+Har deployment me rollback steps document karo — issue aane pe panic nahi.
+
+**Alternatives — when OTA not enough:**
+
+- Severe bugs — hotfix store release (expedited review possible).
+- Native dependency change — store release only.
+- Legal/compliance updates — may need store release for transparency.
+
+**Interview answer:**
+"OTA updates mobile apps me JavaScript aur assets ko directly install hue apps me deliver karne deti hain — App Store ya Play Store review bypass karke, minutes me users tak pahunch jata hai (traditional store release me days lagte hain). Expo EAS Updates recommended tool hai modern projects me, Microsoft CodePush pehle popular tha lekin 2024 me deprecated ho gaya. Flow: EAS CLI se update publish karo → CDN pe deploy → app launch pe check for update → async download → next reload pe apply. Multi-channel strategy (production, staging, preview) rakhte hain alag environments ke liye, staged rollout (5% → 25% → 100%) use karte hain safety ke liye. Critical limitation: sirf JS + assets update ho sakte hain, native code changes ya naye native modules store release demand karte hain. Store policies allow karte hain OTA jab tak app ka core purpose fundamentally nahi change. Best practices: feature flags combine karo OTA ke saath gradual enable ke liye, crash monitoring post-deployment, rollback plan ready, aur runtime version mismatch handle karo native dependencies change hone par."`,
+  },
 ];

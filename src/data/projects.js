@@ -302,7 +302,10 @@ User ko kabhi control variant flash nahi dikhna chahiye before showing actual va
 
 Developers should be able to add experiments without complex setup:
 
-
+\`\`\`jsx
+const variant = useExperiment('button_color');
+return variant === 'green' ? <GreenButton /> : <PurpleButton />;
+\`\`\`
 
 Clean, simple.
 
@@ -742,7 +745,17 @@ Solution:
 
 Developer experience matters:
 
+\`\`\`jsx
+// Bad SDK:
+Zence.getInstance().getTracker().trackEvent({
+  eventName: 'product_view',
+  eventCategory: 'ecommerce',
+  eventProperties: { productId: '123', ...}
+});
 
+// Good SDK:
+Zence.track('product_view', { productId: '123' });
+\`\`\`
 
 Simple, clean, intuitive.
 
@@ -750,7 +763,11 @@ Simple, clean, intuitive.
 
 Instead of throwing errors to client apps:
 
-
+\`\`\`jsx
+// Silent failure with log:
+Zence.track('event', {});
+// Logs warning, continues gracefully
+\`\`\`
 
 Shouldn't crash client apps.
 
@@ -1830,7 +1847,22 @@ Firebase Realtime Database:
 
 **Data structure:**
 
-
+\`\`\`
+{
+  "chatRooms": {
+    "room123": {
+      "name": "General Chat",
+      "messages": {
+        "msg1": {
+          "senderId": "user456",
+          "text": "Hello!",
+          "timestamp": 1699900000000
+        }
+      }
+    }
+  }
+}
+\`\`\`
 
 Messages stored as children of chat room ID.
 
@@ -1958,7 +1990,18 @@ Personal room: only 2 users.
 
 Solution — Firebase Security Rules:
 
-
+\`\`\`
+{
+  "rules": {
+    "chatRooms": {
+      "$roomId": {
+        ".read": "auth != null && (root.child('rooms/'+$roomId+'/type').val() == 'universal' || root.child('rooms/'+$roomId+'/participants/'+auth.uid).exists())",
+        ".write": "auth != null && (root.child('rooms/'+$roomId+'/type').val() == 'universal' || root.child('rooms/'+$roomId+'/participants/'+auth.uid).exists())"
+      }
+    }
+  }
+}
+\`\`\`
 
 Secure at database level, not just UI level.
 
@@ -2089,16 +2132,299 @@ Managed persistent cart data via LocalStorage so items survived reloads.
 The project taught me a lot of fundamentals: event delegation for dynamic cart rows, DOM manipulation, debouncing search input, and basic UX concerns like disabled states and loading indicators — all without a framework.
 
 In retrospect, doing this in vanilla JS first made me appreciate what React abstracts away. Managing manual DOM updates, class toggles and state sync between unrelated DOM pieces was error-prone, and that's exactly the problem React's reactivity model solves.`,
-    hinglish: `Nordstrom Clone — vanilla HTML/CSS/JS + LocalStorage (React se pehle banaya).
+    hinglish: `Nordstrom Clone vanilla JS project aapke JavaScript fundamentals aur React ke andar ka understanding dikhata hai. Interview me specifically "Framework ke bina kya banaya" ya "Vanilla JS experience" aata hai.
 
-Mera scope:
-- Add-to-cart, checkout, payment pages.
-- Data schema + REST API design.
-- LocalStorage se persistent cart.
+**Context — Masai School pre-React:**
 
-Learnings: event delegation, DOM manipulation, debounce search, loading states — sab vanilla me handle kiya.
+Masai School ke curriculum me pehla project vanilla JS pe tha React introduce hone se pehle.
 
-Takeaway: Vanilla me pehle banane se React ka value samajh aaya — manual DOM sync kitna error-prone hota hai, aur React ka reactivity model exactly yahi problem solve karta hai.`,
+**Rationale**:
+- Fundamentals strong banane ke liye.
+- DOM manipulation samajhne ke liye.
+- Framework ki magic appreciate karne ke liye.
+
+**Project — Nordstrom Clone:**
+
+Nordstrom = American luxury retailer.
+
+Our clone replicated:
+- Product listing.
+- Shopping cart.
+- Checkout.
+
+**Stack:**
+
+- **HTML** — structure.
+- **CSS** — styling.
+- **JavaScript** — logic.
+- **LocalStorage** — persistence.
+- **REST API** — product data.
+
+**No framework. No library. Pure vanilla.**
+
+**My specific contributions:**
+
+**a) Add-to-Cart page:**
+
+Logic:
+- Product details display.
+- Variant selection (size, color).
+- Add to cart button.
+- Quantity selector.
+
+DOM manipulation:
+- Event listeners for buttons.
+- Dynamic UI updates.
+- Cart count badge in header.
+
+**b) Checkout page:**
+
+Steps:
+- Review cart items.
+- Shipping address form.
+- Payment method selection.
+- Order summary.
+
+Form validation:
+- Required fields check.
+- Email format validation.
+- Card number format (Luhn algorithm basics).
+
+**c) Payment page:**
+
+- Payment method selection.
+- Card details form (dummy).
+- Billing address.
+- Order confirmation.
+
+**d) Data schema + REST API design:**
+
+Designed backend endpoints:
+- GET /products (list with filters).
+- GET /products/:id (details).
+- POST /orders (create order).
+- GET /orders/:id (order details).
+
+JSON Server used for mock backend.
+
+**e) LocalStorage for persistent cart:**
+
+Cart data persisted:
+- User adds item → saved to LocalStorage.
+- User closes tab → data preserved.
+- User reopens → cart still there.
+
+Logic:
+\`\`\`js
+function addToCart(product) {
+  const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  cart.push(product);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartUI();
+}
+\`\`\`
+
+**Key techniques learned:**
+
+**1. Event delegation:**
+
+Problem: Dynamically added items need event listeners.
+
+Bad approach:
+\`\`\`js
+cart.forEach(item => {
+  item.element.addEventListener('click', handleClick);
+});
+// Memory leak if items removed/re-rendered
+\`\`\`
+
+Good approach — delegation:
+\`\`\`js
+cartContainer.addEventListener('click', (e) => {
+  if (e.target.matches('.remove-btn')) {
+    handleRemove(e.target.dataset.id);
+  }
+});
+// One listener, handles all dynamic items
+\`\`\`
+
+**2. Manual DOM manipulation:**
+
+Without framework:
+\`\`\`js
+function renderCart() {
+  const cartHTML = cart.map(item => \`
+    <div class="cart-item" data-id="\${item.id}">
+      <img src="\${item.image}" />
+      <h3>\${item.name}</h3>
+      <p>\${item.price}</p>
+      <button class="remove-btn">Remove</button>
+    </div>
+  \`).join('');
+  cartContainer.innerHTML = cartHTML;
+}
+\`\`\`
+
+Issues:
+- XSS risk if not escaped.
+- Loses input focus on re-render.
+- Scroll position lost.
+- Event listeners re-bound.
+
+**3. Debouncing search input:**
+
+Without library:
+\`\`\`js
+function debounce(fn, delay) {
+  let timer;
+  return function(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+searchInput.addEventListener('input', debounce((e) => {
+  fetchResults(e.target.value);
+}, 300));
+\`\`\`
+
+300ms delay prevents hammering API.
+
+**4. Basic UX concerns:**
+
+- **Disabled states**: Button disabled during API call.
+- **Loading indicators**: Spinner shown during load.
+- **Error states**: User-friendly error messages.
+- **Empty states**: "No items in cart" with CTA.
+
+**Challenges:**
+
+**Challenge 1 — State synchronization:**
+
+Cart state exists in multiple places:
+- LocalStorage.
+- UI (count badge).
+- Cart page.
+- Checkout page.
+
+Updating cart needs ALL to sync.
+
+Solution:
+- Centralized \`updateCart()\` function.
+- All mutations go through it.
+- Function updates LocalStorage + triggers UI update.
+
+But still error-prone — easy to forget calling it.
+
+**Challenge 2 — Dynamic forms:**
+
+Shipping address has conditional fields (different per country).
+
+Without framework:
+\`\`\`js
+countrySelect.addEventListener('change', (e) => {
+  if (e.target.value === 'US') {
+    showElement('state-dropdown');
+    hideElement('province-input');
+  } else {
+    hideElement('state-dropdown');
+    showElement('province-input');
+  }
+});
+\`\`\`
+
+Verbose. Multiple conditions = more verbose.
+
+**Challenge 3 — Performance:**
+
+Entire cart re-rendered on every change. For large carts, slow.
+
+Optimization:
+- Diff and update only changed items.
+
+But that's basically reinventing React's reconciliation.
+
+**Biggest learning — React's value:**
+
+After vanilla, React's value became clear:
+
+**Vanilla pain → React solution:**
+
+1. **Manual DOM sync** → React's reactivity model.
+2. **Event rebinding** → Declarative JSX.
+3. **State in multiple places** → Single source of truth.
+4. **Lost focus on re-render** → React preserves focus intelligently.
+5. **Verbose DOM manipulation** → JSX is HTML-like.
+6. **Reinventing reconciliation** → React does it efficiently.
+
+**Transferable principle:**
+
+"Understand what frameworks abstract. Only then you appreciate when to use them vs not."
+
+**Vanilla JS still useful for:**
+- Small widgets.
+- Landing pages.
+- Simple interactions.
+- Performance-critical code.
+- Understanding fundamentals.
+
+**Common follow-up questions:**
+
+**"Why vanilla first?"**
+
+"Bootcamp curriculum. In retrospect, great decision. Built strong fundamentals. Frameworks easier to learn after understanding what they abstract."
+
+**"Hardest part?"**
+
+"State synchronization. Keeping cart badge, cart page, and LocalStorage in sync was error-prone without a framework."
+
+**"Did you use any libraries?"**
+
+"Minimal. jQuery not used — practiced vanilla DOM APIs. Maybe moment.js for dates."
+
+**"How did you handle CSS?"**
+
+"Vanilla CSS with BEM naming convention. No Sass or framework."
+
+**"Compare vanilla vs React?"**
+
+"Vanilla for simple, static or mostly-server-rendered pages. React for dynamic, stateful, interactive apps. Each has its place."
+
+**"Would you use vanilla today?"**
+
+"For small components or landing pages — yes. For complex apps — no, React saves massive time."
+
+**Impact on career:**
+
+- Strong JS fundamentals.
+- Appreciation for React's design.
+- Debugging ability (can read any JS code).
+- Performance awareness.
+
+**Hindi/Hinglish sample:**
+
+"Nordstrom Clone mera Masai School me pehla project tha — React se pehle banaya, vanilla HTML/CSS/JavaScript + LocalStorage se.
+
+Mere contributions:
+- Add-to-cart page, checkout, aur payment pages banaye.
+- Data schema aur REST API design kiya (JSON Server se mock backend).
+- LocalStorage se persistent cart implement kiya — items survive across reloads.
+
+Vanilla me implementation techniques jo seekhe:
+- Event delegation dynamic items ke liye.
+- Manual DOM manipulation with innerHTML.
+- Debouncing search input (custom debounce function).
+- Basic UX — disabled states, loading indicators, error handling.
+- Form validation manual.
+
+Yeh project framework ke bina banane se fundamentals strong hue:
+- DOM APIs, event handling, state management manually.
+- Browser behavior deeply samjhi.
+
+Retrospect me: Vanilla me pehle banane se React ka value samajh aaya. Manual DOM sync kitna error-prone hota hai — state updates, event rebinding, focus loss on re-render, verbose UI updates — React ka reactivity model exactly yahi problems solve karta hai. React use karne ke baad appreciation badhi."
+
+**Interview tip summary:**
+Nordstrom Clone project explain karo pre-React/vanilla JS fundamentals demonstrate karne ke liye: (1) Context — Masai School me React se pehle banaya, pure vanilla HTML/CSS/JS + LocalStorage; (2) Mera scope — add-to-cart + checkout + payment pages, data schema + REST API design (JSON Server mock backend), LocalStorage se persistent cart (items survive reloads); (3) Techniques learned — event delegation (one listener handles dynamic items, memory-leak-free), manual DOM manipulation (innerHTML with escaped content), debouncing search input (custom debounce 300ms), basic UX (disabled states, loading indicators, error states, empty states); (4) Challenges — state synchronization (cart in LocalStorage + badge + page + checkout all sync needed, centralized updateCart function), dynamic forms (conditional fields per country, verbose event listeners), performance (full cart re-render on change = slow, optimization = reinventing React reconciliation); (5) BIGGEST takeaway — "Vanilla me pehle banane se React ka value samajh aaya. Manual DOM sync kitna error-prone hota hai, aur React ka reactivity model exactly yahi problem solve karta hai." Vanilla pain → React solution comparison: manual DOM sync → reactivity model, event rebinding → declarative JSX, state in multiple places → single source of truth, verbose updates → JSX HTML-like, reinventing reconciliation → React does it efficiently. Vanilla JS still useful for: small widgets, landing pages, simple interactions, performance-critical code, understanding fundamentals. Follow-ups ready: why vanilla first (bootcamp curriculum, great decision for fundamentals), hardest part (state synchronization across UI + storage), libraries used (minimal — no jQuery, practiced vanilla DOM APIs), CSS (vanilla with BEM), vanilla vs React (vanilla for simple/static, React for dynamic/interactive), would use today (small components yes, complex apps no).`,
   },
 
   {
@@ -2120,16 +2446,302 @@ Takeaway: Vanilla me pehle banane se React ka value samajh aaya — manual DOM s
 7. Add instrumentation — analytics events, Sentry context — before shipping. "What are our users doing?" is a question that needs data.
 
 This flow is what I used on the activity booking flow at Ganit, and it kept the feature from drifting into complexity.`,
-    hinglish: `Mera starting pattern (project ya feature, size matter nahi):
-1. User outcome samjho — ambiguous ho to 15 min sync pehle.
-2. Data model sketch karo (props, state, API shapes). "State model pehle, UI baad me."
-3. Chhote named components me break — 5 chhote > 1 monolith.
-4. Happy path end-to-end (API wiring sahit) banao.
-5. Loading / error / empty / edge cases layer karo.
-6. PR description me decisions + tradeoffs + open questions likho.
-7. Shipping se pehle analytics events + Sentry context daalo.
+    hinglish: `"How do you start a new project?" question process + discipline check karta hai. Chaotic engineer vs disciplined engineer — difference yahaan dikhta hai. Interview me specifically "Naya project kaise start karte ho" ya "Naya feature kaise approach karte ho" aata hai.
 
-Same flow activity booking flow pe use kiya tha — feature complexity me nahi badhi.`,
+**Interviewer kya check kar raha hai:**
+
+1. **Process** — chaotic ho ya methodical?
+2. **Priorities** — user outcome first?
+3. **Thinking before coding** — data model, edge cases?
+4. **Communication** — team ke saath align?
+5. **Discipline** — testing, documentation, monitoring?
+
+**Common mistakes — AVOID:**
+
+**❌ "I just start coding":**
+Red flag. Shows no process.
+
+**❌ Over-planning:**
+"3 weeks of design docs before coding."
+Analysis paralysis.
+
+**❌ Only technical:**
+"I start with components."
+Missing user, data, business context.
+
+**❌ No testing mention:**
+Not production-ready thinking.
+
+**Winning formula — 7-step pattern:**
+
+**Step 1 — Understand user outcome FIRST (20s):**
+
+"Understand the user outcome first. What should the user be able to do? What problem are we solving?"
+
+Questions to ask:
+- Who is the user?
+- What are they trying to achieve?
+- What are the success criteria?
+- Are there constraints (performance, accessibility)?
+
+If ambiguous:
+"If the ask is unclear, I prefer a 15-minute sync with product / design before writing code."
+
+**Why this matters:**
+
+Starting without clarity = building wrong thing = waste time + demotivated team.
+
+**Step 2 — Sketch the data model (20s):**
+
+"For any non-trivial feature, the first artifact is the shape of the data — props, state, API payloads."
+
+Example — Booking flow:
+\`\`\`ts
+interface BookingState {
+  step: 'search' | 'availability' | 'travelers' | 'payment';
+  searchParams: SearchParams;
+  selectedActivity?: Activity;
+  selectedSlot?: TimeSlot;
+  travelers: Traveler[];
+  paymentInfo?: PaymentInfo;
+}
+\`\`\`
+
+Shows thinking:
+- Discriminated union for step.
+- Optional fields for not-yet-filled.
+- Typed objects.
+
+**Core principle**: "Clean state models make UI edge cases much easier."
+
+**Step 3 — Break into small named components (20s):**
+
+"I'd rather have five small, named components than one monolith. Names like TodoItem, TravellerForm are more readable than divs with comments."
+
+Benefits of small components:
+- Readable (name = purpose).
+- Reusable.
+- Testable in isolation.
+- Easier to maintain.
+
+**Anti-pattern:**
+\`\`\`jsx
+// One big component with comments
+function BookingPage() {
+  return (
+    <div>
+      {/* Search section */}
+      <div>...</div>
+      {/* Availability section */}
+      <div>...</div>
+      ...
+    </div>
+  );
+}
+\`\`\`
+
+**Good pattern:**
+\`\`\`jsx
+function BookingPage() {
+  return (
+    <>
+      <SearchSection />
+      <AvailabilitySection />
+      <TravelerForm />
+      <PaymentSection />
+    </>
+  );
+}
+\`\`\`
+
+**Step 4 — Happy path first (20s):**
+
+"Minimum viable version end-to-end, including the API wiring if any. Then layer loading, error, empty states."
+
+Order:
+1. Core functionality working (happy path).
+2. Loading states.
+3. Error states.
+4. Empty states.
+5. Edge cases.
+
+**Why this order:**
+- Happy path = foundation.
+- Users can start using even if edge cases incomplete.
+- Fast feedback loop.
+
+**Anti-pattern**: Perfecting empty state before happy path works.
+
+**Step 5 — Think about edges early (20s):**
+
+"Think about edges early — invalid data, slow networks, interrupted users."
+
+Example edge cases:
+- API returns 500.
+- User's internet drops mid-booking.
+- User refreshes during payment.
+- Invalid credit card.
+- Session expires.
+
+"In booking flows, 'what happens if the user closes the tab mid-way?' is as important as the happy path."
+
+**Why early:**
+- Edge cases influence state design.
+- Catching late = refactoring.
+
+**Step 6 — Write README/design note in PR (15s):**
+
+"Write a small README / design note in the PR describing decisions, tradeoffs and open questions."
+
+What to include:
+- Problem being solved.
+- Chosen approach.
+- Alternatives considered.
+- Known limitations.
+- Open questions.
+
+"This saves the team weeks later."
+
+Why:
+- Reviewers understand context.
+- Future-you understands why.
+- New team members learn.
+- Decisions documented.
+
+**Step 7 — Instrumentation before shipping (15s):**
+
+"Add instrumentation — analytics events, Sentry context — before shipping."
+
+Specifics:
+- Analytics events for key user actions.
+- Sentry breadcrumbs for debugging.
+- Performance metrics (Web Vitals).
+- User identification in error reports.
+
+"'What are our users doing?' is a question that needs data."
+
+**Real example — activity booking flow:**
+
+Applied to actual work:
+
+1. User outcome: Book activities during trip planning.
+2. Data model: BookingState with discriminated union.
+3. Components: SearchSection, AvailabilityView, TravelerForm, PaymentStepper.
+4. Happy path: End-to-end booking working first.
+5. Edge cases: Slot unavailable, network issues, session expiry.
+6. PR description: Full design decisions documented.
+7. Instrumentation: GA events per step, Sentry context.
+
+"This flow is what I used on the activity booking flow at Ganit, and it kept the feature from drifting into complexity."
+
+**Additional considerations:**
+
+**Timeline estimation:**
+
+Before starting:
+- Break into tasks.
+- Estimate each (hours/days).
+- Add buffer (40% for integrations).
+- Communicate to PM.
+
+**Dependencies:**
+
+- Backend APIs ready?
+- Design mockups final?
+- Third-party integrations?
+- Security review needed?
+
+Clear dependencies before coding.
+
+**Testing strategy:**
+
+- Unit tests for utilities.
+- Component tests for UI.
+- Integration tests for flows.
+- Manual QA before release.
+
+**Deployment plan:**
+
+- Feature flag for gradual rollout?
+- A/B test or full launch?
+- Monitoring during rollout?
+- Rollback plan if issues?
+
+**Common follow-up questions:**
+
+**"What if requirements change mid-project?"**
+
+"Expected. My approach:
+1. Pause current work.
+2. Understand new requirement.
+3. Assess impact on data model.
+4. Communicate trade-offs to PM.
+5. Resume with new plan.
+
+Flexible data model = easier to adapt."
+
+**"How do you estimate?"**
+
+"Break into tasks → estimate each → add buffer. Review estimates with PM. Communicate risks (integration unknowns, dependencies)."
+
+**"What if you underestimate?"**
+
+"Flag early. Share revised timeline with explanation. Don't surprise team."
+
+**"How do you handle reviews?"**
+
+"PR description comprehensive. Address all feedback. Ask for clarification if unclear. Don't take reviews personally."
+
+**"What's your testing approach?"**
+
+"Unit tests for logic. Component tests for UI behavior. Integration tests for user flows. Prioritize tests for complex logic + critical paths."
+
+**"How do you ensure quality?"**
+
+"Combination: code review discipline, automated tests, manual QA, monitoring post-release."
+
+**Variation — small feature:**
+
+Not every feature needs full process:
+
+**Quick feature (< 1 day):**
+- Understand ask (5 min).
+- Quick implementation.
+- Test manually.
+- PR with brief description.
+
+**Medium feature (1-5 days):**
+- All 7 steps but compressed.
+- Light design doc.
+
+**Large feature (> 1 week):**
+- Full design doc.
+- Formal review.
+- Phased implementation.
+- Progress updates.
+
+**Hindi/Hinglish sample:**
+
+"Mera starting pattern hai — chahe project ho ya feature, size matter nahi karti:
+
+Pehle, user outcome samjho — ambiguous ho to 15 min sync pehle product/design ke saath before writing code. Kya user kar paayega? Kis problem ko solve kar rahe hain?
+
+Dusre, data model sketch karo — props, state, API payloads. 'State model pehle, UI baad me' — clean state models make UI edge cases much easier.
+
+Tisre, chhote named components me break — 5 chhote > 1 monolith. TodoItem, TravellerForm names zyada readable hain divs with comments se.
+
+Chauthe, happy path end-to-end banao with API wiring. Phir loading, error, empty states layer karo.
+
+Paanchve, edges early soch — invalid data, slow networks, interrupted users. Booking flow me 'user closes tab mid-way' happy path jitna important hai.
+
+Chhathe, PR description me decisions + tradeoffs + open questions likho — saves team weeks later.
+
+Saatve, shipping se pehle analytics events + Sentry context daalo. 'What are users doing?' data needs.
+
+Same flow activity booking flow pe use kiya tha Ganit me — feature complexity me nahi badhi."
+
+**Interview tip summary:**
+"How do you start a new project/feature?" ka 7-step structured pattern (size matter nahi): (1) User outcome samjho FIRST — ambiguous ho to 15 min sync product/design ke saath before code (who is user? what problem? success criteria? constraints?); (2) Data model sketch karo — props, state, API payloads shape pehle define — "State model pehle, UI baad me" (discriminated union for steps, optional fields, typed objects); (3) Chhote named components me break — 5 chhote > 1 monolith (TodoItem/TravellerForm readable, reusable, testable, maintainable); (4) Happy path first end-to-end including API wiring, FIR loading/error/empty/edge states layer karo; (5) Edges early soch — invalid data, slow networks, interrupted users ("user closes tab mid-way" happy path jitna important); (6) PR description me decisions + tradeoffs + open questions likho — saves team weeks later (problem, chosen approach, alternatives considered, known limitations, open questions); (7) Shipping se pehle analytics events + Sentry context daalo — "What are users doing?" data needs. Real example apne project se: activity booking flow pe same flow use kiya — feature complexity me nahi badhi. Additional: timeline estimation (break tasks + estimate each + 40% buffer for integrations), dependencies clear (backend APIs, design mockups, third-party, security review), testing strategy (unit + component + integration + manual QA), deployment plan (feature flag, A/B, monitoring, rollback). Follow-ups ready: requirements change mid-project (pause + assess impact on data model + trade-offs + resume), estimation (break + buffer + communicate risks), underestimation (flag early, no surprises), reviews (PR comprehensive + address feedback + ask clarification + not personal). Variation by size: small feature < 1 day (compressed steps + brief PR), medium 1-5 days (all steps + light design doc), large > 1 week (full design doc + formal review + phased + progress updates). AVOID: "I just start coding" (red flag, no process), over-planning (analysis paralysis), only technical ("start with components" — missing user/data context), no testing mention (not production-ready thinking).`,
   },
 
   {
@@ -2149,15 +2761,331 @@ Same flow activity booking flow pe use kiya tha — feature complexity me nahi b
 6. Postmortem — if it was a severe bug, write what went wrong and what we'll do to prevent similar issues. These short notes build up into real improvements over time.
 
 A couple of concrete examples from my current project: a Brave browser Sentry patch for console behaviour, and a service-worker cleanup for stale builds — both discovered via production debugging rather than dev.`,
-    hinglish: `Production bugs ka workflow:
-1. Scope confirm — sab user? segment? (browser, OS, region, account). Sentry filters + session replay se.
-2. Symptom precisely likho — error, HTTP code, exact steps.
-3. Reproduce — same path try. Nahi hota to targeted logs / Sentry breadcrumbs around the area.
-4. Hypothesis — stack trace, recent release diff, feature flag / A/B variant correlation.
-5. Minimal fix + test coverage so regression na ho.
-6. Severe bug ke baad short postmortem — what went wrong + prevention.
+    hinglish: `"How do you debug production bugs?" production experience + methodical approach check karta hai. Production bugs dev bugs se different hain — can't reproduce easily. Interview me specifically "Production bug kaise debug karte ho" aata hai.
 
-Real examples apne project se: Brave Sentry patch, service-worker stale build cleanup — dono prod debugging se mile.`,
+**Interviewer kya check kar raha hai:**
+
+1. **Production experience** — real production debugging kiya hai?
+2. **Methodical approach** — random guessing vs systematic?
+3. **Tools knowledge** — Sentry, logs, monitoring?
+4. **Communication** — stakeholders ko update karte ho?
+5. **Prevention mindset** — fix + prevent, not just fix?
+
+**Production bugs vs dev bugs — key differences:**
+
+**Dev bugs:**
+- Reproducible on your machine.
+- Debugger available.
+- Full context.
+- Low urgency.
+- Fix freely.
+
+**Production bugs:**
+- Often not reproducible locally.
+- No debugger.
+- Limited context (user info redacted).
+- High urgency (users affected).
+- Careful fixes (don't break more).
+
+**Common mistakes — AVOID:**
+
+**❌ "I just look at the code":**
+No systematic approach.
+
+**❌ Immediate hot fix:**
+Fix without understanding = another bug later.
+
+**❌ No communication:**
+Fixing in silence = team unaware.
+
+**❌ No prevention:**
+Same bug returns.
+
+**❌ Blaming:**
+"Backend broken" without investigation.
+
+**Winning formula — 6-Step Workflow:**
+
+**Step 1 — Confirm scope (20s):**
+
+"Confirm the scope — does the bug affect all users or a segment (browser, OS, region, specific accounts)? Sentry filters and session replay are invaluable here."
+
+Questions to answer:
+- How many users affected?
+- Which browsers?
+- Which OS?
+- Which region?
+- Specific accounts or all?
+
+**Tools:**
+- Sentry filters (filter by browser, OS, release).
+- Session Replay (watch user's actual session).
+- Analytics (volume check).
+
+**Why scope matters:**
+- Segment bug → likely config/environment.
+- All-user bug → likely recent deploy.
+- Specific account → likely data issue.
+
+**Step 2 — Pin down symptom precisely (20s):**
+
+"Pin down the symptom precisely — error message, HTTP code, user action sequence. 'It's broken' is not a bug report."
+
+Specific:
+- Exact error message.
+- HTTP response code.
+- User's action sequence.
+- What was expected?
+- What happened instead?
+
+**Example — bad bug report:**
+"Checkout broken."
+
+**Good bug report:**
+"User tries to checkout. Clicks 'Pay Now'. Receives 500 error. Error message in network: 'INVALID_CARD'. Affects only users with saved cards, iOS Safari, since release 2.3.4."
+
+**Step 3 — Reproduce (20s):**
+
+"Try to match the user's path exactly. If I still can't, I add targeted logging or Sentry breadcrumbs around the suspected area and wait for the next occurrence."
+
+**Options:**
+
+**a) Direct reproduction:**
+- Replay user actions.
+- Try specific browser/OS.
+- Same account (with permission).
+
+**b) Can't reproduce:**
+- Add targeted logs.
+- Enhance Sentry breadcrumbs.
+- Wait for next occurrence.
+
+**c) Session replay:**
+- Watch actual user session.
+- See exact interactions.
+
+**Step 4 — Form hypothesis (20s):**
+
+"Form a hypothesis — read the stack trace, check the diff of recent releases, and look for correlations with a feature flag or A/B variant."
+
+Hypothesis sources:
+- **Stack trace** — points to code location.
+- **Recent deploys** — last change that could cause this.
+- **Feature flags** — new flag enabled?
+- **A/B variant** — specific variant broken?
+- **Correlated user properties** — all affected users share attribute?
+
+**Hypothesis template:**
+"I believe the bug is caused by X, because Y. To verify, I'll check Z."
+
+**Step 5 — Fix minimally + test (20s):**
+
+"Fix minimally and with a test — cover the specific scenario with a unit or integration test so the bug can't come back silently."
+
+Principles:
+- **Minimal change** — smaller fix, less risk.
+- **Specific fix** — address root cause, not symptom.
+- **Test added** — regression protection.
+- **Reviewed** — second pair of eyes.
+
+**Example:**
+
+Bug: Null pointer in user.name.
+
+**Bad fix (symptom):**
+\`\`\`js
+user.name = user.name || '';
+\`\`\`
+
+**Good fix (root cause):**
+\`\`\`js
+// Fix: user object sometimes incomplete from API
+function parseUser(data) {
+  if (!data?.name) {
+    Sentry.captureMessage('User without name', { user: data });
+    return null;
+  }
+  return data;
+}
+\`\`\`
+
+Then add test:
+\`\`\`js
+test('parseUser handles missing name', () => {
+  expect(parseUser({})).toBe(null);
+});
+\`\`\`
+
+**Step 6 — Postmortem for severe bugs (15s):**
+
+"If it was a severe bug, write what went wrong and what we'll do to prevent similar issues. These short notes build up into real improvements over time."
+
+**Postmortem structure:**
+- What happened?
+- Root cause?
+- Impact (users affected, duration)?
+- What went well?
+- What could be better?
+- Action items (preventive measures).
+
+**Blameless postmortem culture:**
+Focus on systems, not individuals.
+
+**Real examples from Ganit Softech:**
+
+**Example 1 — Brave browser Sentry patch:**
+
+**Issue:**
+Sentry stopped reporting errors for Brave browser users.
+
+**Investigation:**
+- Scope: Only Brave users.
+- Symptom: Errors not appearing in Sentry.
+- Reproduce: Could reproduce on Brave.
+- Hypothesis: Brave's console blocking/filtering mechanism.
+- Verification: Found Brave's unique console behavior interfered with Sentry's error hook.
+
+**Fix:**
+Detected Brave specifically, adjusted error capture logic.
+
+**Prevention:**
+Added browser-specific tests.
+
+**Example 2 — Service worker stale build cleanup:**
+
+**Issue:**
+Users saw outdated UI after deployment.
+
+**Investigation:**
+- Scope: All users on return visits.
+- Symptom: Old UI showing despite new deploy.
+- Hypothesis: Service worker caching old build.
+
+**Fix:**
+Version-aware service worker that clears old cache on new deploy.
+
+**Prevention:**
+Automated version check in CI/CD.
+
+**Additional tools for debugging:**
+
+**1. Sentry:**
+- Error tracking.
+- Session replay.
+- Performance monitoring.
+- Release tracking.
+
+**2. Logging:**
+- Structured logs.
+- Correlation IDs.
+- User-specific debug sessions.
+
+**3. Feature flags:**
+- A/B testing data.
+- Quick disable without deploy.
+
+**4. Analytics:**
+- Trend analysis.
+- Funnel drop-offs.
+- Conversion metrics.
+
+**5. Browser DevTools (if can reproduce):**
+- Network tab.
+- Console.
+- Performance profiler.
+- Memory snapshot.
+
+**6. Monitoring dashboards:**
+- Error rates.
+- Latency.
+- Traffic patterns.
+
+**Severity classification:**
+
+**P0 (Critical):**
+- Site down.
+- Data loss.
+- Security breach.
+→ Immediate fix, rollback if faster.
+
+**P1 (High):**
+- Core feature broken.
+- Checkout blocked.
+- Significant user impact.
+→ Fix same day.
+
+**P2 (Medium):**
+- Non-core feature broken.
+- Workaround exists.
+→ Fix within sprint.
+
+**P3 (Low):**
+- Cosmetic.
+- Rare edge case.
+→ Fix when prioritized.
+
+**Communication during incidents:**
+
+**Keep stakeholders updated:**
+- Incident identified.
+- Investigating.
+- Root cause found.
+- Fix deployed.
+- Monitoring.
+- All clear.
+
+Updates every 30 min minimum.
+
+**Common follow-up questions:**
+
+**"Tell me about a tough production bug."**
+
+Have specific example ready (Brave Sentry, service worker).
+
+**"How do you prevent production bugs?"**
+
+"Testing discipline, code review rigor, staged rollouts (feature flags), monitoring, canary deployments."
+
+**"What if you can't reproduce?"**
+
+"Add targeted logging. Wait for next occurrence. Session replay invaluable."
+
+**"How do you handle on-call?"**
+
+"Rotating on-call. Clear escalation path. Runbooks for common issues."
+
+**"Monitoring tools used?"**
+
+"Sentry for errors, DataDog for metrics, LogRocket for session replay, Google Analytics for user behavior."
+
+**"How do you balance quick fix vs proper fix?"**
+
+"Depends on severity. P0 = quick fix + follow-up proper fix. P2+ = proper fix first time."
+
+**Hindi/Hinglish sample:**
+
+"Production bugs ka workflow 6 steps me hai:
+
+Pehle, scope confirm — sab users ya segment (browser, OS, region, specific accounts)? Sentry filters aur session replay yahan invaluable hain.
+
+Dusre, symptom precisely likho — error message, HTTP code, user action sequence. 'It's broken' bug report nahi hai.
+
+Tisre, reproduce — user's path exactly match karne ki koshish. Agar nahi hota, targeted logging ya Sentry breadcrumbs add karo aur next occurrence wait karo.
+
+Chauthe, hypothesis banao — stack trace padho, recent releases ka diff check karo, feature flag ya A/B variant correlation dekho.
+
+Paanchve, minimal fix + test coverage — specific scenario ko unit ya integration test se cover karo so bug silently wapas na aaye.
+
+Chhathe, severe bug ke baad short postmortem — what went wrong + prevention action items. Chhoti notes time ke saath real improvements ban jaati hain.
+
+Real examples mere project se:
+- Brave browser Sentry patch — console behavior ka quirk.
+- Service-worker stale build cleanup — old cache clear karne ke liye version-aware SW.
+
+Dono production debugging se discovered hue, dev me nahi mile."
+
+**Interview tip summary:**
+Production bugs ka 6-step workflow: (1) Scope confirm — sab users? segment? (browser, OS, region, specific accounts) — Sentry filters + session replay use karo (segment bug = config/env issue, all-user = recent deploy, specific account = data issue); (2) Symptom precisely likho — error message + HTTP code + user action sequence ("'It's broken' is not a bug report"); (3) Reproduce — user's path exactly try karo, nahi hota to targeted logging/Sentry breadcrumbs around suspected area + wait for next occurrence (session replay invaluable); (4) Hypothesis form karo — stack trace padho, recent releases diff, feature flag/A/B variant correlation ("I believe bug caused by X because Y, verify by Z"); (5) Minimal fix + test coverage — specific scenario unit/integration test se cover (root cause fix not symptom, add regression test); (6) Severe bug ke baad short postmortem — what happened + root cause + impact + what went well + what could be better + action items (blameless culture — systems not individuals). Real examples apne project se ready rakho: Brave Sentry patch (console quirk) aur service-worker stale build cleanup (version-aware SW) — dono production debugging se mile not dev. Tools knowledge: Sentry (errors + session replay + perf + releases), structured logging with correlation IDs, feature flags (quick disable + A/B data), analytics (trends + funnels), browser DevTools when can reproduce. Severity classification: P0 critical (immediate/rollback), P1 high (same day), P2 medium (within sprint), P3 low (when prioritized). Communication during incidents: regular 30-min updates to stakeholders. Follow-ups: tough production bug example (have specific), prevention (testing + code review + staged rollouts + monitoring + canary), can't reproduce (targeted logs + wait + session replay), on-call (rotation + escalation + runbooks), quick vs proper fix (severity-based).`,
   },
 
   {
@@ -2179,16 +3107,322 @@ Decision 6: Error boundaries at step boundaries. A broken step shows its own fal
 Decision 7: Measure, then optimise. I didn't memoise up-front; I used the Profiler to find hotspots and memoized just those.
 
 Each decision came with a tradeoff and I'm happy to discuss any of them in detail.`,
-    hinglish: `Activity booking flow ka example:
+    hinglish: `"Pick one project and explain the technical decisions" question senior engineering judgement check karta hai. Trade-offs aur reasoning dikhana important hai, just technology name-drop nahi. Interview me specifically "Project ke technical decisions explain karo" aata hai.
 
-1. State model pehle — ek BookingState object, discriminated union step status. Steps pure UI over state ban gaye.
-2. Reusable step components + small state-machine helper for transitions.
-3. Viator API ke liye React Query — caching, dedup, retries, stale-while-revalidate.
-4. Framer Motion transitions (opacity + translate) — step change signal mobile pe clear.
-5. A/B testing infra alag module — ExperimentProvider + useExperiment.
-6. Error boundaries step boundaries pe — ek step crash poora flow nahi tod paata.
-7. Measure-then-optimise — Profiler se hotspots pakde, tabhi memoize kiya.
+**Interviewer kya check kar raha hai:**
 
-Har decision ka tradeoff tha — interviewer poochhe to deeper explain kar sakte ho.`,
+1. **Judgement** — alternatives consider kiye?
+2. **Trade-offs** — pros/cons samjhte ho?
+3. **Context-driven** — "right tool for job" ya "latest cool thing"?
+4. **Depth** — actually implement kiya ya just read about?
+5. **Reflection** — kya galat hua sabse?
+
+**Chosen project — Activity Booking Flow at Ganit Softech:**
+
+**Why this project:**
+- Most interesting decisions.
+- Multiple technical choices.
+- Real trade-offs.
+- Measurable impact.
+
+**Decision 1 — State model before UI:**
+
+**Context:**
+Booking flow has 5-6 steps with interdependencies:
+- Search → Availability → Slot → Traveler → Mapping → Payment.
+
+**Options considered:**
+
+**Option A: Scatter state across step components.**
+Each step owns its state.
+- ✅ Encapsulated.
+- ❌ Hard to jump between steps.
+- ❌ Hard to maintain consistency.
+
+**Option B: Single BookingState with discriminated union.**
+Central state object, step status discriminated union.
+- ✅ Jump between steps easily.
+- ✅ Consistent data.
+- ❌ More upfront design time.
+
+**Decision**: Option B.
+
+**Implementation:**
+\`\`\`ts
+type BookingState = {
+  step: 'search' | 'availability' | 'travelers' | 'payment' | 'confirm';
+  searchParams: SearchParams;
+  selectedActivity?: Activity;
+  selectedSlot?: TimeSlot;
+  travelers: Traveler[];
+  paymentInfo?: PaymentInfo;
+};
+\`\`\`
+
+**Result:**
+Steps became pure UI over state. Easy to jump between.
+
+**Day invested** in modeling saved **weeks** of debugging.
+
+**Decision 2 — Reusable step components + state-machine helper:**
+
+**Context:**
+Need step transitions (next, back, jump).
+
+**Options considered:**
+
+**Option A: Boolean flags per step.**
+\`\`\`js
+const [isSearchDone, setSearchDone] = useState(false);
+const [isAvailabilityDone, setAvailabilityDone] = useState(false);
+// ...
+\`\`\`
+- ❌ Unmanageable with 5+ states.
+- ❌ Invalid combinations possible.
+
+**Option B: State machine.**
+Explicit states + allowed transitions.
+- ✅ Impossible states eliminated.
+- ✅ Clear logic.
+- ❌ More initial setup.
+
+**Decision**: Option B.
+
+**Implementation:**
+Small state-machine-like helper. Not full XState — just transitions.
+
+**Result:**
+Bugs prevented. Code clear.
+
+**Decision 3 — React Query for Viator API:**
+
+**Context:**
+Viator API is read-heavy + prone to transient failures.
+
+**Options considered:**
+
+**Option A: Plain fetch with useState/useEffect.**
+- ❌ Boilerplate.
+- ❌ No caching.
+- ❌ Manual retry logic.
+
+**Option B: SWR.**
+- ✅ Simple API.
+- ✅ Stale-while-revalidate.
+
+**Option C: React Query (TanStack Query).**
+- ✅ Caching.
+- ✅ Deduplication.
+- ✅ Retries.
+- ✅ Stale-while-revalidate.
+- ✅ More features than SWR.
+- ✅ TypeScript support.
+
+**Decision**: Option C.
+
+**Result:**
+Zero plumbing needed for common patterns. Transient failures auto-handled.
+
+**Decision 4 — Framer Motion for transitions:**
+
+**Context:**
+Step transitions should feel smooth.
+
+**Options considered:**
+
+**Option A: CSS transitions.**
+- ✅ Simple.
+- ❌ Limited control.
+- ❌ Hard to orchestrate.
+
+**Option B: React Spring.**
+- ✅ Physics-based.
+- ❌ Steeper learning curve.
+
+**Option C: Framer Motion.**
+- ✅ Declarative API.
+- ✅ Great for layout animations.
+- ✅ Easy orchestration.
+
+**Decision**: Option C.
+
+**Implementation:**
+Kept simple:
+- Opacity fade.
+- Slight translate.
+
+**Why simple:**
+Complex animations cause motion sickness on mobile.
+
+**Result:**
+Clear step change signal. Users don't feel disoriented.
+
+**Decision 5 — A/B testing as separate module:**
+
+**Context:**
+Need to run experiments on booking flow.
+
+**Options considered:**
+
+**Option A: Inline experiments in components.**
+\`\`\`jsx
+{Math.random() > 0.5 ? <VariantA /> : <VariantB />}
+\`\`\`
+- ❌ No consistency.
+- ❌ Hard to track.
+
+**Option B: Vendor solution (LaunchDarkly, Optimizely).**
+- ✅ Full features.
+- ❌ Cost.
+- ❌ Vendor lock-in.
+
+**Option C: Build own infrastructure.**
+- ✅ Our needs specific.
+- ✅ Learning value.
+- ✅ Cost savings.
+
+**Decision**: Option C.
+
+**Implementation:**
+- ExperimentProvider (context).
+- useExperiment hook.
+- FNV-1a deterministic bucketing.
+
+**Result:**
+PMs can run experiments independently.
+
+**Decision 6 — Error boundaries at step boundaries:**
+
+**Context:**
+A broken step shouldn't nuke entire flow.
+
+**Options considered:**
+
+**Option A: Single error boundary at root.**
+- ❌ Any error = whole app fallback.
+
+**Option B: Error boundary per step.**
+- ✅ Isolated failures.
+- ✅ User can recover.
+- ❌ More boundary setup.
+
+**Decision**: Option B.
+
+**Implementation:**
+Each major step wrapped in ErrorBoundary. Error shows localized fallback. Rest of flow intact.
+
+**Result:**
+Resilience. Better user experience.
+
+**Decision 7 — Measure before optimize:**
+
+**Context:**
+Tempting to premature-optimize (memoize everything).
+
+**Options considered:**
+
+**Option A: Premature memoization.**
+useMemo, useCallback everywhere.
+- ❌ Added complexity.
+- ❌ Often unnecessary.
+- ❌ Can hurt perf if wrong deps.
+
+**Option B: Profile first.**
+- ✅ Data-driven.
+- ✅ Only optimize real bottlenecks.
+
+**Decision**: Option B.
+
+**Implementation:**
+Used React DevTools Profiler. Identified actual slow renders. Memoized only those.
+
+**Result:**
+Code clean. Performance good where it matters.
+
+**Trade-offs honestly:**
+
+Each decision had cost:
+- State model: Upfront design time.
+- State machine: Initial setup.
+- React Query: Dependency added.
+- Framer Motion: Bundle size.
+- A/B testing: Build time investment.
+- Error boundaries: Code duplication.
+- Profile-first: Initial perf not optimal.
+
+**Why decisions worked:**
+Costs < benefits in context.
+
+**What I'd do differently:**
+
+**1. Even earlier state design:**
+Still did it after some coding. Could do it before any coding.
+
+**2. Integration tests from start:**
+Added later. Earlier = less bugs.
+
+**3. More granular feature flags:**
+Rolled out as full launches. Gradual with flags would be safer.
+
+**Common follow-up questions:**
+
+**"Why discriminated union?"**
+
+"TypeScript narrows types based on discriminator. 'step: payment' automatically means paymentInfo required. Compiler enforces correctness."
+
+**"Why not XState?"**
+
+"Our state machine was simple. XState overkill for 5 states. Rolled our own minimal helper."
+
+**"Why not SWR?"**
+
+"React Query has:
+- Better DevTools.
+- More mature ecosystem.
+- More features for complex cases.
+
+Both good, React Query edged out."
+
+**"Any animation libraries you avoided?"**
+
+"GSAP — great but heavy. Framer Motion lighter + React-native."
+
+**"When would you NOT use these decisions?"**
+
+"Simple forms (not 5-step flow): Local state fine.
+Simple fetches: useState/useEffect fine.
+Prototypes: Skip these for speed."
+
+**"Performance after optimizations?"**
+
+"Specific hot paths were:
+- Large list rendering (memoized).
+- Expensive form validations (debounced).
+- Image rendering (lazy loading).
+
+Each had measurable improvement."
+
+**Hindi/Hinglish sample:**
+
+"Main activity booking flow pick karoonga Ganit Softech me — ismein sabse interesting decisions the:
+
+Decision 1 — State model before UI: Booking flow me 5-6 steps with interdependencies. Scattering state across components ki jagah ek BookingState object banaya discriminated union step status ke saath. Steps pure UI over state ban gaye, easy to jump between.
+
+Decision 2 — Reusable step components + state-machine helper: Boolean flags unmanageable with 5+ states. Small state-machine helper enforced valid transitions. Bugs prevented.
+
+Decision 3 — React Query for Viator API: Read-heavy + transient failures. React Query ne caching, dedup, retries, stale-while-revalidate — sab extra plumbing ke bina diya.
+
+Decision 4 — Framer Motion for transitions: Not just looks — step changes signal karna mobile pe. Simple rakha (opacity + slight translate) — complex animations motion sickness karte hain.
+
+Decision 5 — A/B testing as separate module: Inline experiments messy. ExperimentProvider + useExperiment hook explicit, consistent, trackable.
+
+Decision 6 — Error boundaries at step boundaries: Broken step poora flow nahi todega — localized fallback.
+
+Decision 7 — Measure-then-optimize: Premature memoization avoided. Profiler se hotspots identify kiye, tabhi memoize kiya.
+
+Har decision ka trade-off tha — jo context ke hisaab se cost-benefit check kiya. Interviewer koi specific puche to deeper explain kar sakte hain."
+
+**Interview tip summary:**
+"Technical decisions" question ka structured answer: Ek concrete project pick karo (sabse interesting decisions wala — mera Ganit Softech activity booking flow). Har decision me structure follow karo: context + options considered + decision + result. 7 decisions explain karo: (1) State model pehle UI baad me — scattered state vs single BookingState with discriminated union (TypeScript narrowing); (2) Reusable step components + small state-machine helper — boolean flags unmanageable vs explicit states + valid transitions; (3) React Query for Viator API — plain fetch vs SWR vs React Query (caching, dedup, retries, stale-while-revalidate); (4) Framer Motion transitions — CSS vs React Spring vs Framer Motion, simple kept (opacity + translate) to avoid motion sickness; (5) A/B testing as separate module — inline vs vendor (LaunchDarkly/Optimizely) vs build own (chose own for specificity + learning + cost); (6) Error boundaries at step boundaries — single root vs per-step (localized fallback, resilience); (7) Measure-then-optimize — premature memoization vs Profile-first (data-driven optimization). Trade-offs honestly admit karo: upfront design time, setup overhead, dependency additions, bundle size — costs < benefits context me. What you'd do differently (reflection): earlier state design before any coding, integration tests from start, more granular feature flags for gradual rollout. Follow-ups ready: why discriminated union (TS narrowing — "step: payment" means paymentInfo required), why not XState (overkill for simple), why React Query over SWR (DevTools + mature + features), when NOT to use (simple forms, prototypes, simple fetches), performance measurements (specific hot paths with measurable improvement). Interviewer ko deeper dive karne do — each decision pe follow-up ready rakho.`,
   },
 ];
