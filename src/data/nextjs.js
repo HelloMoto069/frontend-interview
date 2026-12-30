@@ -467,6 +467,288 @@ export default function Prices() {
 `,
   },
   {
+    question: "What is client-side rendering (CSR) in a Next.js app, and where does it typically happen?",
+    difficulty: 'Easy',
+    answer: `**Client-side rendering (CSR)** is when the browser downloads JavaScript, runs it, and renders UI there — not on the server. In a Next.js app, CSR happens in these specific places even though Next.js is "server-first":
+
+**Where CSR happens in Next.js**:
+
+**1. Client Components (\`"use client"\`)** — their interactive parts run in the browser:
+\`\`\`tsx
+'use client';
+import { useState } from 'react';
+
+export function Counter() {
+  const [count, setCount] = useState(0);   // state only works client-side
+  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}
+\`\`\`
+Next.js still ships an initial HTML snapshot (hydration), but subsequent renders happen client-side.
+
+**2. Client-side navigation via \`<Link>\`** — after the first page load, clicking a Next link:
+- Fetches the next route's RSC payload (or client chunk).
+- Renders it in the browser without a full page reload.
+
+**3. \`useEffect\` data fetching** — explicit client-side pattern:
+\`\`\`tsx
+'use client';
+useEffect(() => {
+  fetch('/api/data').then(r => r.json()).then(setData);
+}, []);
+\`\`\`
+
+**4. Libraries like SWR / React Query** — always client-side in this pattern.
+
+**5. Pages Router with no \`getServerSideProps\`/\`getStaticProps\`** — the page component is shipped as JS and hydrated.
+
+**6. \`ssr: false\` dynamic imports**:
+\`\`\`tsx
+const Chart = dynamic(() => import('./Chart'), { ssr: false });
+// Only renders in the browser
+\`\`\`
+
+**CSR vs SSR vs SSG in Next.js**:
+| | SSR | SSG | CSR |
+|---|---|---|---|
+| **When** | Each request | Build time | Browser runtime |
+| **HTML** | Fresh per request | Prebuilt, same for everyone | Shell + JS fills it |
+| **SEO** | ✓ | ✓ | ❌ (only JS rendered content) |
+| **Latency** | Network + render | Instant (cached) | Depends on JS + fetch |
+| **Use** | Dynamic data per user | Marketing, blogs | Dashboards after login |
+
+**When CSR is appropriate**:
+- Behind-auth pages (dashboards) — SEO not needed, personalization matters.
+- Highly interactive UIs (editors, maps, charts).
+- Data that changes rapidly / per-user.
+- Browser-only libraries.
+
+**When to avoid CSR**:
+- Public pages that need SEO (use SSG or SSR).
+- First meaningful paint matters (SSR / SSG is faster).
+- Low-end devices (CSR has more JS work).
+
+**Pitfalls**:
+- Using browser APIs (\`window\`, \`localStorage\`) in render → hydration mismatch. Fix: move into \`useEffect\` or guard with \`typeof window !== 'undefined'\`.
+- Fetching in every component instead of lifting data up or using a cache library → waterfalls.
+- Forgetting loading states → users see blank screens.
+- Treating client components as "SPA pages" — they still get a server-rendered HTML shell for the initial load unless \`ssr: false\`.`,
+    hinglish: `### CSR kya hai
+
+Browser JS download karke UI render karta — server pe nahi. Next.js me kuch jagah hoti hai CSR.
+
+### Next.js me CSR kahan hoti hai
+
+**1. Client Components (\`"use client"\`)** — interactive parts browser me run
+\\\`\\\`\\\`tsx
+'use client';
+import { useState } from 'react';
+
+export function Counter() {
+  const [count, setCount] = useState(0);   // state client-only
+  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}
+\\\`\\\`\\\`
+Initial HTML snapshot server se aata (hydration), fir subsequent renders client pe.
+
+**2. Client navigation \`<Link>\` ke baad** — first page load ke baad click karne pe:
+- Next route ka RSC/JS chunk fetch
+- Browser me render (no full reload)
+
+**3. \`useEffect\` data fetching**
+\\\`\\\`\\\`tsx
+'use client';
+useEffect(() => {
+  fetch('/api/data').then(r => r.json()).then(setData);
+}, []);
+\\\`\\\`\\\`
+
+**4. SWR / React Query** libraries — always client-side
+
+**5. Pages Router** without \`getServerSideProps\`/\`getStaticProps\`
+
+**6. \`ssr: false\` dynamic imports**
+\\\`\\\`\\\`tsx
+const Chart = dynamic(() => import('./Chart'), { ssr: false });
+// Browser-only
+\\\`\\\`\\\`
+
+### CSR vs SSR vs SSG
+
+| | SSR | SSG | CSR |
+|---|---|---|---|
+| **When** | Har request | Build time | Browser runtime |
+| **HTML** | Fresh per req | Prebuilt | Shell + JS fill |
+| **SEO** | ✓ | ✓ | ❌ |
+| **Latency** | Network + render | Instant cached | JS + fetch depend |
+| **Use** | Dynamic per-user | Marketing/blog | Dashboards post-login |
+
+### CSR kab use karo
+
+- **Auth-protected dashboards** — SEO nahi chahiye
+- **Highly interactive** (editors, maps, charts)
+- **Rapidly changing data** per-user
+- **Browser-only libraries**
+
+### CSR kab AVOID karo
+
+- Public pages — SEO (SSG/SSR use)
+- First meaningful paint matters — SSR/SSG faster
+- Low-end devices — CSR me more JS work
+
+### Mistakes
+
+- ❌ \`window\`, \`localStorage\` render me — hydration mismatch
+- Fix: \`useEffect\` ya \`typeof window !== 'undefined'\` guard
+- ❌ Har component me fetch — waterfalls
+- ❌ Loading state miss — blank screens
+- ❌ Client components ko SPA pages samajhna — initial server HTML shell abhi bhi hota hai`,
+    example: `// ========== 1. Classic CSR client component ==========
+'use client';
+import { useState, useEffect } from 'react';
+
+export default function Dashboard() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/dashboard-data', { credentials: 'include' })
+      .then(r => {
+        if (!r.ok) throw new Error('Failed');
+        return r.json();
+      })
+      .then(json => { if (!cancelled) setData(json); })
+      .catch(err => { if (!cancelled) setError(err.message); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+
+    return () => { cancelled = true; };
+  }, []);
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>Error: {error}</div>;
+  return <DashboardView data={data} />;
+}
+
+// ========== 2. SWR — client-side data fetching ==========
+'use client';
+import useSWR from 'swr';
+
+const fetcher = (url) => fetch(url).then(r => r.json());
+
+export default function UserList() {
+  const { data, error, isLoading } = useSWR('/api/users', fetcher, {
+    revalidateOnFocus: true,
+    refreshInterval: 30000,
+  });
+
+  if (isLoading) return <div>Loading...</div>;
+  if (error) return <div>Error loading users</div>;
+  return <ul>{data.map(u => <li key={u.id}>{u.name}</li>)}</ul>;
+}
+
+// ========== 3. ssr: false — client-only component ==========
+// app/charts/page.tsx
+'use client';
+import dynamic from 'next/dynamic';
+
+// Heavy charting lib that needs browser APIs
+const Chart = dynamic(() => import('../components/Chart'), {
+  ssr: false,
+  loading: () => <div>Loading chart...</div>,
+});
+
+export default function ChartsPage() {
+  return <div><h1>Analytics</h1><Chart /></div>;
+}
+
+// ========== 4. Browser API safety ==========
+'use client';
+import { useState, useEffect } from 'react';
+
+export function ThemeToggle() {
+  // ❌ Reading localStorage during render — hydration mismatch
+  // const [theme, setTheme] = useState(localStorage.getItem('theme'));
+
+  // ✓ Read after mount
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved) setTheme(saved);
+  }, []);
+
+  const toggle = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    localStorage.setItem('theme', next);
+  };
+
+  return <button onClick={toggle}>{theme}</button>;
+}
+
+// ========== 5. Client-side navigation ==========
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+export function Nav() {
+  const router = useRouter();
+
+  return (
+    <nav>
+      {/* Link — automatic client nav + prefetch */}
+      <Link href="/about">About</Link>
+
+      {/* Programmatic */}
+      <button onClick={() => router.push('/profile')}>Profile</button>
+    </nav>
+  );
+}
+
+// ========== 6. CSR after SSR hydration ==========
+// app/products/page.tsx (Server Component)
+import ProductList from './ProductList';
+
+export default async function ProductsPage() {
+  // Initial render on server — SSR
+  const products = await fetchProducts();
+  return <ProductList initial={products} />;
+}
+
+// app/products/ProductList.tsx (Client Component)
+'use client';
+import { useState } from 'react';
+
+export default function ProductList({ initial }) {
+  // After hydration, this is CSR
+  const [filter, setFilter] = useState('');
+  const filtered = initial.filter(p => p.name.includes(filter));
+
+  return (
+    <div>
+      <input value={filter} onChange={e => setFilter(e.target.value)} />
+      {filtered.map(p => <div key={p.id}>{p.name}</div>)}
+    </div>
+  );
+}
+
+// ========== 7. Deciding CSR vs SSR ==========
+// RULE OF THUMB:
+//
+// Server Component (default, SSR/SSG):
+//   - Marketing/blog/product pages (SEO)
+//   - Data not user-specific
+//   - Reduces client bundle
+//
+// Client Component (CSR):
+//   - Interactive forms, dashboards
+//   - User-specific real-time data
+//   - Browser APIs (window, geolocation)
+//   - Rich interactions (drag/drop, animations)
+`,
+  },
+  {
     question: "How do dynamic routes work in Next.js (e.g., /posts/123) and how do you access the parameter?",
     difficulty: 'Medium',
     answer: `Dynamic segments use **square brackets** in the file/folder name: \`[param]\`.
@@ -2818,7 +3100,6 @@ export function Gallery({ photos }) {
 <Image src={url} alt="" width={100} height={100} unoptimized />
 `,
   },
-
   {
     question: "How does styling work in Next.js — Global CSS, CSS Modules, and Tailwind?",
     difficulty: 'Easy',
@@ -4208,7 +4489,6 @@ export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 // Run in CI: npm run size (fails if over budget)
 `,
   },
-
   {
     question: "In the App Router, how does fetch caching work by default on the server?",
     difficulty: 'Hard',
@@ -6509,7 +6789,6 @@ await fetch(url, {
 });
 `,
   },
-
   {
     question: "How would you protect a route that requires authentication in Next.js?",
     difficulty: 'Hard',
@@ -7883,6 +8162,291 @@ await fetch('https://api.weather.com/...', { mode: 'no-cors' });
 // Works for you, but real users still get blocked ✗
 `,
   },
+{
+    question: "How do you handle CORS in your own Next.js API if clients from another origin need access?",
+    difficulty: 'Hard',
+    answer: `When **your Next.js API** is consumed by clients on **different origins** (another SPA, a mobile web app, a partner's domain), you need to send CORS response headers yourself.
+
+**Required headers for a successful CORS response**:
+- \`Access-Control-Allow-Origin\` — specific origin (preferred) or \`*\`.
+- \`Access-Control-Allow-Methods\` — allowed verbs (\`GET, POST, PUT, DELETE, OPTIONS\`).
+- \`Access-Control-Allow-Headers\` — custom request headers your API accepts.
+- \`Access-Control-Allow-Credentials: true\` — needed if cookies are sent. **Cannot** combine with \`Allow-Origin: *\`.
+- \`Access-Control-Max-Age\` — how long preflight can be cached (seconds).
+
+**Preflight (\`OPTIONS\`)** — browsers send an OPTIONS request first for "non-simple" requests (e.g., with custom headers, non-GET/POST, JSON body on POST). You must respond with CORS headers and status 204.
+
+**App Router pattern** — handle in middleware (global) or per route:
+
+\`\`\`ts
+// app/api/public/route.ts
+import { NextResponse } from 'next/server';
+
+const ALLOWED = new Set(['https://partner-site.com', 'https://another.com']);
+
+function cors(res: NextResponse, origin: string | null) {
+  if (origin && ALLOWED.has(origin)) {
+    res.headers.set('Access-Control-Allow-Origin', origin);
+    res.headers.set('Access-Control-Allow-Credentials', 'true');
+    res.headers.set('Vary', 'Origin');   // for caches
+  }
+  res.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  return res;
+}
+
+export async function OPTIONS(req: Request) {
+  return cors(new NextResponse(null, { status: 204 }), req.headers.get('origin'));
+}
+
+export async function GET(req: Request) {
+  const data = await db.something.findMany();
+  return cors(NextResponse.json(data), req.headers.get('origin'));
+}
+\`\`\`
+
+**Best practices**:
+- **Whitelist specific origins** — never \`*\` for authenticated APIs.
+- **Don't \`*\` with credentials** — browsers reject this combination.
+- **Set \`Vary: Origin\`** so CDNs don't serve the wrong origin's cached response.
+- **Only allow the headers/methods you actually need** — tighter CORS = better security.
+- **For public APIs** (no auth, no cookies), \`*\` is acceptable but still prefer explicit list.`,
+    hinglish: `### Idea
+
+Tumhari Next.js API ko koi aur domain se call ho rahi hai (mobile app, partner site) → **browser block karega** unless tum CORS headers bhejte ho.
+
+### Zaroori headers
+
+| Header                                    | Kaam                                       |
+|-------------------------------------------|--------------------------------------------|
+| \\\`Access-Control-Allow-Origin\\\`             | Specific origin ya \\\`*\\\`                     |
+| \\\`Access-Control-Allow-Methods\\\`            | Konse HTTP verbs allowed                   |
+| \\\`Access-Control-Allow-Headers\\\`            | Konse custom request headers allow karne   |
+| \\\`Access-Control-Allow-Credentials: true\\\`  | Agar cookies send ho rahi — but \\\`*\\\` ke saath NAHI |
+| \\\`Access-Control-Max-Age\\\`                  | Preflight cache seconds                    |
+
+### Preflight (OPTIONS)
+
+Browser "non-simple" requests (custom headers, JSON POST) ke pehle \\\`OPTIONS\\\` request bhejta hai. Tumhe reply karna padta hai 204 + CORS headers.
+
+### Pattern — per-route
+
+\\\`\\\`\\\`ts
+// app/api/public/items/route.ts
+import { NextResponse } from 'next/server';
+
+const ALLOWED_ORIGINS = ['https://partner.com', 'https://mobile.app.com'];
+
+function withCors(res: NextResponse, origin: string | null) {
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.headers.set('Access-Control-Allow-Origin', origin);
+    res.headers.set('Access-Control-Allow-Credentials', 'true');
+    res.headers.set('Vary', 'Origin');
+  }
+  res.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  return res;
+}
+
+// Preflight handler
+export async function OPTIONS(req: Request) {
+  return withCors(new NextResponse(null, { status: 204 }), req.headers.get('origin'));
+}
+
+// Actual handler
+export async function GET(req: Request) {
+  const items = await db.item.findMany();
+  return withCors(NextResponse.json(items), req.headers.get('origin'));
+}
+\\\`\\\`\\\`
+
+### Global pattern — middleware
+
+Agar bahut API routes hain, middleware me ek jagah handle karo:
+
+\\\`\\\`\\\`ts
+// middleware.ts
+import { NextResponse, type NextRequest } from 'next/server';
+
+const ALLOWED = ['https://partner.com'];
+
+export function middleware(req: NextRequest) {
+  if (!req.nextUrl.pathname.startsWith('/api/public')) {
+    return NextResponse.next();
+  }
+  const origin = req.headers.get('origin');
+  const allowed = origin && ALLOWED.includes(origin);
+
+  // Preflight
+  if (req.method === 'OPTIONS') {
+    return new NextResponse(null, {
+      status: 204,
+      headers: {
+        ...(allowed && { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true' }),
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Access-Control-Max-Age': '86400',
+        'Vary': 'Origin',
+      },
+    });
+  }
+
+  const res = NextResponse.next();
+  if (allowed) {
+    res.headers.set('Access-Control-Allow-Origin', origin!);
+    res.headers.set('Access-Control-Allow-Credentials', 'true');
+    res.headers.set('Vary', 'Origin');
+  }
+  return res;
+}
+
+export const config = { matcher: '/api/public/:path*' };
+\\\`\\\`\\\`
+
+### Best practices
+
+1. **Whitelist specific origins** — production me \\\`*\\\` kabhi nahi (agar auth hai)
+2. **\\\`*\\\` + credentials combo invalid** — browser reject karega
+3. **\\\`Vary: Origin\\\` lagao** — CDNs cache galat response na kare
+4. **Minimum headers allow karo** — tighter = secure
+5. **Public API (no auth) me \\\`*\\\` OK** — lekin phir bhi whitelist safer
+
+### Mistakes
+
+- ❌ \\\`Access-Control-Allow-Origin: *\\\` + \\\`Access-Control-Allow-Credentials: true\\\` — browser error
+- ❌ OPTIONS preflight nahi handle karna — custom header requests fail
+- ❌ \\\`Vary: Origin\\\` miss — CDN galat response serve kare dusre origin ko
+- ❌ Har origin reflect karna without whitelist — anyone can call authenticated API`,
+    example: `// ========== 1. Per-route CORS helper ==========
+// lib/cors.ts
+import { NextResponse } from 'next/server';
+
+const ALLOWED_ORIGINS = [
+  'https://partner.example.com',
+  'https://mobile.example.app',
+  ...(process.env.NODE_ENV === 'development' ? ['http://localhost:3001'] : []),
+];
+
+export function corsHeaders(origin: string | null) {
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Request-Id',
+    'Access-Control-Max-Age': '86400',   // 24 h — browser caches preflight
+    'Vary': 'Origin',
+  };
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+    headers['Access-Control-Allow-Credentials'] = 'true';
+  }
+  return headers;
+}
+
+export function withCors(res: NextResponse, origin: string | null) {
+  Object.entries(corsHeaders(origin)).forEach(([k, v]) => res.headers.set(k, v));
+  return res;
+}
+
+// ========== 2. Route Handler using the helper ==========
+// app/api/public/users/route.ts
+import { NextResponse } from 'next/server';
+import { withCors } from '@/lib/cors';
+
+export async function OPTIONS(req: Request) {
+  return withCors(new NextResponse(null, { status: 204 }), req.headers.get('origin'));
+}
+
+export async function GET(req: Request) {
+  const users = await db.user.findMany({
+    select: { id: true, name: true, email: true },
+  });
+  return withCors(NextResponse.json(users), req.headers.get('origin'));
+}
+
+export async function POST(req: Request) {
+  const body = await req.json();
+  const user = await db.user.create({ data: body });
+  return withCors(NextResponse.json(user, { status: 201 }), req.headers.get('origin'));
+}
+
+// ========== 3. Global via middleware ==========
+// middleware.ts
+import { NextResponse, type NextRequest } from 'next/server';
+
+const ALLOWED = new Set([
+  'https://partner.example.com',
+  'https://admin.example.com',
+]);
+
+export function middleware(req: NextRequest) {
+  if (!req.nextUrl.pathname.startsWith('/api/public')) {
+    return NextResponse.next();
+  }
+
+  const origin = req.headers.get('origin');
+  const isAllowed = origin ? ALLOWED.has(origin) : false;
+
+  // Handle preflight
+  if (req.method === 'OPTIONS') {
+    return new NextResponse(null, {
+      status: 204,
+      headers: {
+        ...(isAllowed && {
+          'Access-Control-Allow-Origin': origin!,
+          'Access-Control-Allow-Credentials': 'true',
+        }),
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Access-Control-Max-Age': '86400',
+        'Vary': 'Origin',
+      },
+    });
+  }
+
+  // For actual requests, attach CORS headers to the response
+  const res = NextResponse.next();
+  if (isAllowed) {
+    res.headers.set('Access-Control-Allow-Origin', origin!);
+    res.headers.set('Access-Control-Allow-Credentials', 'true');
+    res.headers.set('Vary', 'Origin');
+  }
+  return res;
+}
+
+export const config = {
+  matcher: '/api/public/:path*',
+};
+
+// ========== 4. Public API (no auth) — simple pattern ==========
+// app/api/stats/route.ts
+export async function GET() {
+  const data = await db.stat.findMany();
+  return new Response(JSON.stringify(data), {
+    headers: {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',  // OK for truly public data
+      'Cache-Control': 'public, max-age=60',
+    },
+  });
+}
+
+// ========== ❌ WRONG patterns ==========
+
+// ❌ * with credentials — browser rejects
+res.headers.set('Access-Control-Allow-Origin', '*');
+res.headers.set('Access-Control-Allow-Credentials', 'true');
+
+// ❌ Reflecting any origin (whitelist bypassed)
+const origin = req.headers.get('origin');
+res.headers.set('Access-Control-Allow-Origin', origin!);  // CSRF vector!
+
+// ❌ Only setting on GET but not handling OPTIONS preflight
+export async function GET() { /* returns CORS */ }
+// Missing OPTIONS → browser preflight fails for non-simple requests
+
+// ❌ Forgot Vary: Origin
+// CDN caches a response for origin A and serves it to origin B — CORS error for B
+`,
+  },
   {
     question: "How do you read and set cookies in Next.js, and why does server vs client matter?",
     difficulty: 'Medium',
@@ -8969,7 +9533,6 @@ return <ClientCard user={user} />;  // ✓
 // return <ClientCard user={{ ...userInstance.toJSON() }} />;
 `,
   },
-
   {
     question: "In the Pages Router, how do you customize the default App component (_app.tsx) and why?",
     difficulty: 'Medium',
@@ -11714,7 +12277,6 @@ export function LazyLoad({ onVisible }) {
 }
 `,
   },
-
   {
     question: "How would you handle file uploads in a Next.js API route (App Router)?",
     difficulty: 'Hard',
@@ -13121,6 +13683,390 @@ async function createUser(input: CreateUserInput) {
 
   return json.data;
 }
+`,
+  },
+{
+    question: "How do you set up logging and debugging in a Next.js app (dev vs production)?",
+    difficulty: 'Medium',
+    answer: `**Development** is easy — \`console.log\` prints to the terminal (server code) or browser console (client code). Next.js ships source maps, so stack traces point to your source.
+
+**Production** needs more structure because:
+- \`console.log\` output disappears unless aggregated.
+- You need **structured JSON logs** so log aggregators (Datadog, Logtail, CloudWatch) can parse and search.
+- Errors should be captured with context (user, request id, route) and shipped to a service (Sentry, Rollbar).
+- Client-side errors never reach your server unless you send them.
+
+**Structured server logging** — use \`pino\` or similar:
+\`\`\`ts
+// lib/logger.ts
+import pino from 'pino';
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL ?? 'info',
+  ...(process.env.NODE_ENV === 'development' && {
+    transport: { target: 'pino-pretty' },
+  }),
+});
+
+// Use:
+logger.info({ userId: '123', route: '/api/users' }, 'User created');
+logger.error({ err, userId: '123' }, 'Payment failed');
+\`\`\`
+
+**Error tracking — Sentry** captures both server and client errors with source maps, user context, breadcrumbs:
+\`\`\`bash
+npm install @sentry/nextjs
+npx @sentry/wizard@latest -i nextjs
+\`\`\`
+Sets up \`sentry.client.config.ts\`, \`sentry.server.config.ts\`, wraps your \`next.config.js\`.
+
+**Request IDs** — tag every request so you can correlate logs:
+\`\`\`ts
+// middleware.ts
+export function middleware(req: NextRequest) {
+  const id = req.headers.get('x-request-id') ?? crypto.randomUUID();
+  const res = NextResponse.next({ request: { headers: new Headers({ ...req.headers, 'x-request-id': id }) } });
+  res.headers.set('x-request-id', id);
+  return res;
+}
+\`\`\`
+
+**Debug tips**:
+- **Chrome DevTools for Node**: run \`NODE_OPTIONS='--inspect' next dev\` and open \`chrome://inspect\`.
+- **VS Code debugger**: add launch config for Next.js (\`pwa-node\`, \`npm run dev\`).
+- **\`debug\` env flag**: Next.js logs internals with \`DEBUG=next:*\`.
+- **React DevTools browser extension** — component tree, hooks, perf.
+- **React Server Components Inspector** (future) — Next.js is adding tooling.
+
+**Production rules**:
+- Never log passwords, tokens, PII.
+- Log at appropriate levels (debug, info, warn, error, fatal).
+- Sample high-volume logs (don't log every healthcheck).
+- Use correlation IDs to trace requests across services.`,
+    hinglish: `### Dev vs Prod — zameen asmaan ka farak
+
+**Dev**: \\\`console.log\\\` enough. Server logs terminal me, client logs browser console me. Source maps auto.
+
+**Prod**:
+- \\\`console.log\\\` kahin visible nahi (except platform logs)
+- Structured JSON chahiye for aggregators (Datadog, Logtail)
+- Errors ko Sentry/Rollbar bhejna chahiye context ke saath
+- Client-side errors server tak nahi aati unless tum bhejo
+
+### Structured logging — pino
+
+\\\`\\\`\\\`ts
+// lib/logger.ts
+import pino from 'pino';
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL ?? 'info',
+  ...(process.env.NODE_ENV === 'development' && {
+    transport: { target: 'pino-pretty' },
+  }),
+});
+
+// Usage — object first, message second (pino convention)
+logger.info({ userId: '123', route: '/api/users' }, 'User created');
+logger.warn({ ip, path }, 'Rate limit approaching');
+logger.error({ err, userId: '123' }, 'Payment failed');
+\\\`\\\`\\\`
+
+Prod me JSON output — Datadog/Grafana parse kar sakte.
+
+### Sentry — error tracking
+
+\\\`\\\`\\\`bash
+npm install @sentry/nextjs
+npx @sentry/wizard@latest -i nextjs
+\\\`\\\`\\\`
+
+Auto setup karti hai:
+- \\\`sentry.client.config.ts\\\` — browser errors
+- \\\`sentry.server.config.ts\\\` — Node errors
+- \\\`next.config.js\\\` wrap — source maps upload
+
+Manual capture:
+\\\`\\\`\\\`ts
+import * as Sentry from '@sentry/nextjs';
+
+try {
+  // ...
+} catch (err) {
+  Sentry.captureException(err, {
+    user: { id: userId },
+    tags: { route: '/api/users' },
+    extra: { input },
+  });
+  throw err;
+}
+\\\`\\\`\\\`
+
+### Request IDs — logs correlate karo
+
+\\\`\\\`\\\`ts
+// middleware.ts
+export function middleware(req: NextRequest) {
+  const requestId = req.headers.get('x-request-id') ?? crypto.randomUUID();
+  const headers = new Headers(req.headers);
+  headers.set('x-request-id', requestId);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set('x-request-id', requestId);
+  return res;
+}
+
+// API route me use karo
+import { headers } from 'next/headers';
+
+export async function GET() {
+  const reqId = headers().get('x-request-id');
+  logger.info({ reqId }, 'Fetching users');
+  // ... har log me reqId
+}
+\\\`\\\`\\\`
+
+### Debug — tools
+
+**1. Chrome DevTools for Node**
+\\\`\\\`\\\`bash
+NODE_OPTIONS='--inspect' npm run dev
+# → open chrome://inspect
+\\\`\\\`\\\`
+
+**2. VS Code debugger** — \\\`.vscode/launch.json\\\`
+\\\`\\\`\\\`json
+{
+  "type": "pwa-node",
+  "request": "launch",
+  "name": "Next.js debug",
+  "runtimeExecutable": "npm",
+  "runtimeArgs": ["run", "dev"],
+  "skipFiles": ["<node_internals>/**"],
+  "serverReadyAction": {
+    "pattern": "started server on .+, url: (https?://.+)",
+    "uriFormat": "%s",
+    "action": "debugWithChrome"
+  }
+}
+\\\`\\\`\\\`
+
+**3. Next.js internal logs**
+\\\`\\\`\\\`bash
+DEBUG=next:* npm run dev
+\\\`\\\`\\\`
+
+**4. React DevTools** — browser extension, component tree + hooks
+
+### Client-side errors ko server pe bhejo
+
+\\\`\\\`\\\`jsx
+'use client';
+import { ErrorBoundary } from 'react-error-boundary';
+import * as Sentry from '@sentry/nextjs';
+
+<ErrorBoundary
+  FallbackComponent={({ error }) => <div>Error: {error.message}</div>}
+  onError={(err, info) => Sentry.captureException(err, { extra: info })}
+>
+  <App />
+</ErrorBoundary>
+\\\`\\\`\\\`
+
+### Mistakes
+
+- ❌ \\\`console.log(req.headers)\\\` — Authorization header leak to log aggregator
+- ❌ \\\`console.log(user)\\\` — PII/passwords leak
+- ❌ Har healthcheck log — storage wasted
+- ❌ Stack trace response me bhejna — info disclosure
+- ❌ No request ID — multi-service debugging nightmare
+- ❌ Source maps upload na karna — Sentry errors me minified code`,
+    example: `// ========== 1. Logger setup ==========
+// lib/logger.ts
+import pino from 'pino';
+
+const isDev = process.env.NODE_ENV === 'development';
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL ?? (isDev ? 'debug' : 'info'),
+  base: {
+    env: process.env.NODE_ENV,
+    service: 'webapp',
+  },
+  redact: {
+    paths: ['password', 'token', 'authorization', '*.password', 'req.headers.cookie'],
+    censor: '[REDACTED]',
+  },
+  ...(isDev && {
+    transport: {
+      target: 'pino-pretty',
+      options: { colorize: true, translateTime: 'HH:MM:ss' },
+    },
+  }),
+});
+
+// Child logger with context
+export function createRequestLogger(reqId: string, extra: Record<string, any> = {}) {
+  return logger.child({ reqId, ...extra });
+}
+
+// ========== 2. Middleware for request IDs ==========
+// middleware.ts
+import { NextRequest, NextResponse } from 'next/server';
+
+export function middleware(req: NextRequest) {
+  const requestId = req.headers.get('x-request-id') ?? crypto.randomUUID();
+
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set('x-request-id', requestId);
+
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  res.headers.set('x-request-id', requestId);
+  return res;
+}
+
+export const config = { matcher: '/((?!_next/static|_next/image|favicon.ico).*)' };
+
+// ========== 3. Usage in Route Handler ==========
+// app/api/users/route.ts
+import { NextResponse } from 'next/server';
+import { headers } from 'next/headers';
+import { createRequestLogger } from '@/lib/logger';
+
+export async function POST(req: Request) {
+  const reqId = headers().get('x-request-id') ?? '';
+  const log = createRequestLogger(reqId, { route: '/api/users', method: 'POST' });
+
+  log.info('Request received');
+
+  try {
+    const body = await req.json();
+    log.debug({ body }, 'Parsed body');
+
+    const user = await db.user.create({ data: body });
+    log.info({ userId: user.id }, 'User created');
+
+    return NextResponse.json({ data: user }, { status: 201 });
+  } catch (err) {
+    log.error({ err }, 'Failed to create user');
+    return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+  }
+}
+
+// ========== 4. Sentry integration ==========
+// sentry.client.config.ts
+import * as Sentry from '@sentry/nextjs';
+
+Sentry.init({
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  tracesSampleRate: 0.1,         // 10% of transactions
+  replaysOnErrorSampleRate: 1.0, // Capture replays on errors
+  environment: process.env.NODE_ENV,
+  integrations: [
+    Sentry.replayIntegration({
+      maskAllText: true,         // privacy
+      blockAllMedia: true,
+    }),
+  ],
+});
+
+// sentry.server.config.ts
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  tracesSampleRate: 0.1,
+  environment: process.env.NODE_ENV,
+  // Scrub sensitive data from errors
+  beforeSend(event, hint) {
+    if (event.request?.headers) {
+      delete event.request.headers['authorization'];
+      delete event.request.headers['cookie'];
+    }
+    return event;
+  },
+});
+
+// Manual capture with context
+import * as Sentry from '@sentry/nextjs';
+
+export async function POST(req: Request) {
+  try {
+    // ...
+  } catch (err) {
+    Sentry.withScope((scope) => {
+      scope.setTag('route', '/api/payments');
+      scope.setUser({ id: userId });
+      scope.setExtra('payload', body);
+      Sentry.captureException(err);
+    });
+    throw err;
+  }
+}
+
+// ========== 5. Error boundary for Client ==========
+// app/components/ErrorBoundary.tsx
+'use client';
+import { ErrorBoundary } from 'react-error-boundary';
+import * as Sentry from '@sentry/nextjs';
+
+function FallbackUI({ error, resetErrorBoundary }) {
+  return (
+    <div className="p-6">
+      <h2>Something went wrong</h2>
+      <pre>{error.message}</pre>
+      <button onClick={resetErrorBoundary}>Try again</button>
+    </div>
+  );
+}
+
+export function AppErrorBoundary({ children }) {
+  return (
+    <ErrorBoundary
+      FallbackComponent={FallbackUI}
+      onError={(err, info) => {
+        Sentry.captureException(err, { extra: info });
+      }}
+    >
+      {children}
+    </ErrorBoundary>
+  );
+}
+
+// ========== 6. VS Code debug config ==========
+// .vscode/launch.json
+// {
+//   "version": "0.2.0",
+//   "configurations": [
+//     {
+//       "name": "Next.js: debug server-side",
+//       "type": "node-terminal",
+//       "request": "launch",
+//       "command": "npm run dev"
+//     },
+//     {
+//       "name": "Next.js: debug client-side",
+//       "type": "chrome",
+//       "request": "launch",
+//       "url": "http://localhost:3000"
+//     },
+//     {
+//       "name": "Next.js: debug full stack",
+//       "type": "node-terminal",
+//       "request": "launch",
+//       "command": "npm run dev",
+//       "serverReadyAction": {
+//         "pattern": "started server on .+, url: (https?://.+)",
+//         "uriFormat": "%s",
+//         "action": "debugWithChrome"
+//       }
+//     }
+//   ]
+// }
+
+// ========== 7. Browser debugging shortcuts ==========
+// - console.log() → browser console (client) OR terminal (server)
+// - debugger;   → pauses execution when DevTools open
+// - console.table(data), console.trace(), console.time('label') / console.timeEnd('label')
+// - $0 in DevTools Console → currently selected DOM element
+// - DEBUG=next:* npm run dev → Next.js internal logs
 `,
   },
   {
@@ -14862,7 +15808,6 @@ export async function GET() {
 // Real-time server-side errors
 `,
   },
-
   {
     question: "How do you connect to a database from Server Components (e.g., with Prisma) in the App Router?",
     difficulty: 'Hard',
@@ -17439,6 +18384,411 @@ async function consumeStream() {
 }
 `,
   },
+{
+    question: "How would you implement rate limiting in a Next.js API?",
+    difficulty: 'Medium',
+    answer: `**Rate limiting** protects your API from abuse: brute-force logins, scraping, runaway loops, DoS. You limit how many requests a client can make per time window.
+
+**Design choices**:
+- **Key** — what identifies "a client"? IP, user id, API key, email, or a combo. Behind a proxy, read \`X-Forwarded-For\`.
+- **Algorithm** — fixed window, sliding window, token bucket. Sliding window is most common.
+- **Storage** — in-memory (works for single instance only), Redis (horizontal scale), edge KV (Upstash, Cloudflare KV).
+- **Response** — \`429 Too Many Requests\` with \`Retry-After\` header.
+
+**Simple middleware with Upstash Ratelimit** (works on Edge):
+\`\`\`ts
+// middleware.ts
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+import { NextResponse, type NextRequest } from 'next/server';
+
+const ratelimit = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.slidingWindow(10, '10 s'),  // 10 req per 10s
+  analytics: true,
+});
+
+export async function middleware(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0] ?? 'anon';
+  const { success, limit, remaining, reset } = await ratelimit.limit(ip);
+
+  if (!success) {
+    return NextResponse.json({ error: 'Too many requests' }, {
+      status: 429,
+      headers: {
+        'X-RateLimit-Limit': String(limit),
+        'X-RateLimit-Remaining': String(remaining),
+        'X-RateLimit-Reset': String(reset),
+        'Retry-After': String(Math.ceil((reset - Date.now()) / 1000)),
+      },
+    });
+  }
+
+  return NextResponse.next();
+}
+
+export const config = { matcher: '/api/:path*' };
+\`\`\`
+
+**Per-user or per-API-key** (inside a route handler):
+\`\`\`ts
+const session = await auth();
+const key = session?.user?.id ?? \`ip:\${ip}\`;
+const { success } = await ratelimit.limit(key);
+if (!success) return NextResponse.json({ error: '429' }, { status: 429 });
+\`\`\`
+
+**Tiered limits** — free users get 10/min, paid get 1000/min:
+\`\`\`ts
+const limit = plan === 'pro' ? proLimit : freeLimit;
+const { success } = await limit.limit(userId);
+\`\`\`
+
+**Don't do**: in-memory counters on Vercel — each cold start / region has its own memory. Works locally, fails in prod.
+
+**For expensive endpoints** (sign up, password reset, AI generation), use a stricter limit than general endpoints.
+
+**Beyond rate limit**:
+- **Bot detection** (Cloudflare Turnstile, hCaptcha).
+- **WAF rules** on your CDN.
+- **Monitoring** — alert on sudden spikes.`,
+    hinglish: `### Kyun chahiye?
+
+- Brute-force login prevent
+- Scraping/bot abuse
+- Runaway loops crash na kare
+- Fair resource use per user
+- DoS mitigation (first layer)
+
+### Design decisions
+
+**Key** — client kaise identify karoge?
+- IP address (simplest, but shared IPs/VPN issues)
+- User ID (logged-in users)
+- API key (external clients)
+- Combo (\`userId || ip\`)
+
+**Algorithm** — most common: **sliding window**
+- Fixed window: 100 req per minute (boundary bursts possible)
+- Sliding window: last 60 seconds me 100 req (smoother)
+- Token bucket: burst allowed, refill rate
+
+**Storage** — **Redis** best for distributed
+- In-memory: single server only (Vercel pe DON'T)
+- Redis: horizontal scale
+- Edge KV: Upstash, Cloudflare
+
+### Simple with Upstash Ratelimit
+
+\\\`\\\`\\\`ts
+// lib/ratelimit.ts
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+
+export const ratelimit = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.slidingWindow(10, '10 s'),  // 10 per 10 sec
+  analytics: true,
+});
+\\\`\\\`\\\`
+
+### Middleware me apply
+
+\\\`\\\`\\\`ts
+// middleware.ts
+import { ratelimit } from '@/lib/ratelimit';
+import { NextResponse, type NextRequest } from 'next/server';
+
+export async function middleware(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]
+    ?? req.headers.get('x-real-ip')
+    ?? 'anon';
+
+  const { success, limit, remaining, reset } = await ratelimit.limit(ip);
+
+  if (!success) {
+    return NextResponse.json({ error: 'Too many requests' }, {
+      status: 429,
+      headers: {
+        'X-RateLimit-Limit': String(limit),
+        'X-RateLimit-Remaining': String(remaining),
+        'X-RateLimit-Reset': String(reset),
+        'Retry-After': String(Math.ceil((reset - Date.now()) / 1000)),
+      },
+    });
+  }
+
+  return NextResponse.next();
+}
+
+export const config = { matcher: '/api/:path*' };
+\\\`\\\`\\\`
+
+### Per-user limit (inside route)
+
+\\\`\\\`\\\`ts
+export async function POST(req: Request) {
+  const session = await auth();
+  const key = session?.user?.id ?? \`ip:\${ip}\`;
+
+  const { success } = await ratelimit.limit(key);
+  if (!success) {
+    return NextResponse.json({ error: 'Rate limited' }, { status: 429 });
+  }
+
+  // process request
+}
+\\\`\\\`\\\`
+
+### Tiered limits — plan ke hisab se
+
+\\\`\\\`\\\`ts
+const freeLimit = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(10, '1 m') });
+const proLimit  = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(1000, '1 m') });
+
+const limit = user.plan === 'pro' ? proLimit : freeLimit;
+const { success } = await limit.limit(user.id);
+\\\`\\\`\\\`
+
+### Expensive endpoints — strict
+
+Login/password-reset/AI-generation ke liye tighter limit:
+
+\\\`\\\`\\\`ts
+const loginLimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(5, '1 m'),  // only 5 login attempts/min
+});
+\\\`\\\`\\\`
+
+### Pitfalls
+
+- ❌ In-memory counter Vercel pe — har cold start naya counter
+- ❌ Pure IP me — NAT/VPN behind users together block
+- ❌ Rate limit response me \`Retry-After\` miss — client chain retry kar sakta
+- ❌ Login endpoint pe loose limit — brute force easy
+- ❌ Auth after rate check — attacker wasted tumhari Redis calls
+
+### Beyond rate limiting
+
+- **Cloudflare Turnstile / hCaptcha** — bot detection
+- **WAF rules** — CDN level block
+- **Monitoring** — sudden spike alert
+- **IP blocklist** — repeat offenders`,
+    example: `// ========== 1. Upstash Redis + Ratelimit ==========
+// npm install @upstash/ratelimit @upstash/redis
+// .env.local
+// UPSTASH_REDIS_REST_URL=https://...
+// UPSTASH_REDIS_REST_TOKEN=xxx
+
+// lib/ratelimit.ts
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+
+const redis = Redis.fromEnv();
+
+export const limiters = {
+  // General API — generous
+  api: new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(100, '1 m'),
+    analytics: true,
+    prefix: 'rl:api',
+  }),
+
+  // Login — strict
+  login: new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(5, '1 m'),
+    analytics: true,
+    prefix: 'rl:login',
+  }),
+
+  // AI generation — very strict (expensive)
+  ai: new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(20, '1 h'),
+    analytics: true,
+    prefix: 'rl:ai',
+  }),
+
+  // Signup — prevent abuse
+  signup: new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(3, '1 h'),
+    analytics: true,
+    prefix: 'rl:signup',
+  }),
+};
+
+// ========== 2. Per-route application ==========
+// app/api/login/route.ts
+import { NextResponse } from 'next/server';
+import { limiters } from '@/lib/ratelimit';
+import { headers } from 'next/headers';
+
+function getClientIp() {
+  const h = headers();
+  return h.get('x-forwarded-for')?.split(',')[0].trim()
+    ?? h.get('x-real-ip')
+    ?? 'anon';
+}
+
+export async function POST(req: Request) {
+  const ip = getClientIp();
+  const { email } = await req.json();
+
+  // Rate limit by BOTH ip and email — defeat enumeration too
+  const ipCheck = await limiters.login.limit(\`ip:\${ip}\`);
+  if (!ipCheck.success) {
+    return rateLimitResponse(ipCheck);
+  }
+
+  const emailCheck = await limiters.login.limit(\`email:\${email.toLowerCase()}\`);
+  if (!emailCheck.success) {
+    return rateLimitResponse(emailCheck);
+  }
+
+  // Now verify credentials...
+  const user = await verifyCredentials(email, password);
+  if (!user) return NextResponse.json({ error: 'Invalid' }, { status: 401 });
+
+  // Issue session
+  return NextResponse.json({ ok: true });
+}
+
+function rateLimitResponse(result: { limit: number; remaining: number; reset: number }) {
+  const retryAfter = Math.ceil((result.reset - Date.now()) / 1000);
+  return NextResponse.json(
+    { error: \`Too many attempts. Try again in \${retryAfter}s\` },
+    {
+      status: 429,
+      headers: {
+        'X-RateLimit-Limit': String(result.limit),
+        'X-RateLimit-Remaining': String(result.remaining),
+        'X-RateLimit-Reset': String(result.reset),
+        'Retry-After': String(retryAfter),
+      },
+    }
+  );
+}
+
+// ========== 3. Tiered by plan ==========
+// app/api/ai/generate/route.ts
+import { auth } from '@/auth';
+import { limiters } from '@/lib/ratelimit';
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+
+const PRO_LIMIT = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.slidingWindow(500, '1 h'),
+  prefix: 'rl:ai:pro',
+});
+
+export async function POST(req: Request) {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const limit = session.user.plan === 'pro' ? PRO_LIMIT : limiters.ai;
+  const { success, reset } = await limit.limit(session.user.id);
+
+  if (!success) {
+    const retryAfter = Math.ceil((reset - Date.now()) / 1000);
+    return NextResponse.json(
+      { error: 'Quota exceeded', upgrade: session.user.plan === 'free' },
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+    );
+  }
+
+  // Generate...
+}
+
+// ========== 4. Middleware-based global ==========
+// middleware.ts
+import { NextRequest, NextResponse } from 'next/server';
+import { limiters } from '@/lib/ratelimit';
+
+export async function middleware(req: NextRequest) {
+  // Skip static assets
+  if (req.nextUrl.pathname.startsWith('/_next')) return NextResponse.next();
+
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'anon';
+  const { success, limit, remaining, reset } = await limiters.api.limit(ip);
+
+  const res = success
+    ? NextResponse.next()
+    : NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+
+  res.headers.set('X-RateLimit-Limit', String(limit));
+  res.headers.set('X-RateLimit-Remaining', String(remaining));
+  res.headers.set('X-RateLimit-Reset', String(reset));
+  return res;
+}
+
+export const config = {
+  matcher: ['/api/:path*', '/((?!_next|favicon.ico).*)'],
+};
+
+// ========== 5. Client gracefully handles 429 ==========
+'use client';
+async function callApi(url: string, body: any) {
+  const res = await fetch(url, {
+    method: 'POST',
+    body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  if (res.status === 429) {
+    const retryAfter = Number(res.headers.get('Retry-After') ?? '60');
+    const json = await res.json();
+    throw new RateLimitError(json.error, retryAfter);
+  }
+
+  if (!res.ok) throw new Error('Request failed');
+  return res.json();
+}
+
+class RateLimitError extends Error {
+  constructor(message: string, public retryAfter: number) {
+    super(message);
+  }
+}
+
+// ========== 6. In-memory for local dev / single-instance ==========
+// (DON'T use in production serverless — memory not shared)
+const hits = new Map<string, { count: number; windowStart: number }>();
+
+function simpleRateLimit(key: string, limit: number, windowMs: number) {
+  const now = Date.now();
+  const entry = hits.get(key);
+
+  if (!entry || now - entry.windowStart > windowMs) {
+    hits.set(key, { count: 1, windowStart: now });
+    return { success: true, remaining: limit - 1 };
+  }
+
+  entry.count++;
+  return {
+    success: entry.count <= limit,
+    remaining: Math.max(0, limit - entry.count),
+  };
+}
+
+// Cleanup — prevent memory leak
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of hits) {
+    if (now - v.windowStart > 60_000) hits.delete(k);
+  }
+}, 60_000);
+
+// ========== Alternative — Vercel KV ==========
+// npm install @vercel/kv
+// import { kv } from '@vercel/kv';
+// Similar pattern, Vercel-native
+`,
+  },
   {
     question: "What are parallel routes (@slot) in the App Router, and when would you use them?",
     difficulty: 'Hard',
@@ -18195,7 +19545,6 @@ export default function LoginModal() {
 // 5. Browser forward/back → modal re-opens/closes correctly
 `,
   },
-
   {
     question: "How do you generate a sitemap.xml in a Next.js App Router project?",
     difficulty: 'Medium',
@@ -19800,6 +21149,451 @@ export default async function Image({ params }: { params: { slug: string } }) {
 // - LinkedIn Post Inspector: linkedin.com/post-inspector/
 // - Share in WhatsApp web → see if preview renders
 // - Share in Discord → see embed
+`,
+  },
+{
+    question: "What are the basics of making a Next.js app accessible (a11y)?",
+    difficulty: 'Medium',
+    answer: `Accessibility means your app is usable by **everyone**, including people using screen readers, keyboard only, high contrast, or voice control. Most of it is standard HTML/ARIA, not Next.js-specific — but a few things matter in the framework context.
+
+**Fundamentals**:
+
+**1. Semantic HTML first** — use the right element for the job:
+- \`<button>\` for buttons, not \`<div onClick>\`.
+- \`<a href>\` for navigation, not \`<div>\` with click handlers.
+- \`<nav>\`, \`<main>\`, \`<header>\`, \`<footer>\`, \`<article>\`, \`<section>\` landmarks.
+- \`<form>\`, \`<label htmlFor>\`, \`<fieldset>\`, \`<legend>\`.
+
+**2. Keyboard navigation**:
+- All interactive elements must be reachable with \`Tab\`.
+- Visible focus indicators (\`:focus-visible\`).
+- Modals must trap focus and return it on close.
+- \`Escape\` closes modals.
+
+**3. Screen-reader support**:
+- Images: \`<Image alt="meaningful text">\`; decorative: \`alt=""\`.
+- Icons: \`aria-label\` on icon-only buttons.
+- Live updates: \`aria-live="polite"\` for toasts; \`aria-live="assertive"\` for critical.
+- Hidden text for screen readers: \`sr-only\` utility.
+
+**4. Color contrast**: WCAG AA: 4.5:1 for body text, 3:1 for large text and UI elements.
+
+**5. Forms**:
+- Every input has a \`<label>\`.
+- Errors tied to inputs via \`aria-describedby\`.
+- \`aria-invalid="true"\` on invalid inputs.
+- Don't rely on color alone to indicate state.
+
+**Next.js-specific**:
+- **\`next/link\` and \`next/navigation\`** — client-side route changes don't trigger screen readers' usual page-load announcements. Next.js v13+ announces the new page's \`<h1>\` or title automatically. Make sure each page has a meaningful \`<h1>\`.
+- **Focus management on navigation** — Next.js resets focus to the body on route change. For forms spanning routes or complex flows, manage focus explicitly.
+- **Loading states** — \`loading.tsx\` renders during async transitions; add proper live-region semantics (\`role="status"\`, \`aria-live="polite"\`).
+- **\`<html lang>\`** — set in root layout (critical for screen readers).
+
+**Tools**:
+- **axe DevTools** browser extension — scans a page for issues.
+- **Lighthouse** → Accessibility audit.
+- **WAVE** (webaim.org/extension) — visual overlays.
+- **Keyboard test** — can you use your site with only Tab/Shift+Tab/Enter/Space/Esc?
+- **Screen reader** — VoiceOver (Mac), NVDA (Windows, free), JAWS, TalkBack (Android), VoiceOver (iOS).
+
+**Headless UI libraries** (Radix UI, Headless UI, React Aria) give you accessible primitives out of the box — use these instead of hand-rolling modals/menus/tabs.`,
+    hinglish: `### Fundamentals
+
+**1. Semantic HTML first** — har element apna kaam kare
+- \`<button>\` for buttons — NOT \`<div onClick>\`
+- \`<a href>\` for links — NOT \`<div>\`
+- \`<nav>\`, \`<main>\`, \`<header>\`, \`<article>\` landmarks
+
+**2. Keyboard navigate** — sab kuch Tab se reach ho
+\\\`\\\`\\\`css
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+\\\`\\\`\\\`
+
+**3. Screen reader**
+\\\`\\\`\\\`jsx
+{/* Icon-only button — label batao */}
+<button aria-label="Close">×</button>
+
+{/* Decorative image */}
+<Image src="/decor.png" alt="" />
+
+{/* Live update (toast) */}
+<div aria-live="polite">{toast}</div>
+
+{/* Hidden text */}
+<span className="sr-only">Opens in new tab</span>
+\\\`\\\`\\\`
+
+**4. Color contrast** — WCAG AA: 4.5:1 text, 3:1 large/UI
+
+**5. Forms**
+\\\`\\\`\\\`jsx
+<label htmlFor="email">Email</label>
+<input
+  id="email"
+  type="email"
+  aria-invalid={!!error}
+  aria-describedby={error ? 'email-error' : undefined}
+/>
+{error && <p id="email-error">{error}</p>}
+\\\`\\\`\\\`
+
+### Next.js-specific
+
+**\`<html lang>\`** — root layout me (critical for SR)
+
+\\\`\\\`\\\`jsx
+// app/layout.tsx
+export default function Layout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
+\\\`\\\`\\\`
+
+**Client-side nav announcements** — Next.js v13+ automatic, lekin har page ka meaningful \`<h1>\` hona chahiye.
+
+**Loading states**
+\\\`\\\`\\\`jsx
+// loading.tsx
+export default function Loading() {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">Loading...</span>
+      <Spinner aria-hidden="true" />
+    </div>
+  );
+}
+\\\`\\\`\\\`
+
+**Modals** — focus trap + escape key + focus restore
+\\\`\\\`\\\`jsx
+'use client';
+import { useEffect, useRef } from 'react';
+
+export function Modal({ open, onClose, children }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousActive = document.activeElement as HTMLElement;
+    const firstFocusable = ref.current?.querySelector<HTMLElement>('button, a, input');
+    firstFocusable?.focus();
+
+    function onKeydown(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    document.addEventListener('keydown', onKeydown);
+
+    return () => {
+      document.removeEventListener('keydown', onKeydown);
+      previousActive?.focus();   // restore focus
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      className="modal"
+    >
+      {children}
+    </div>
+  );
+}
+\\\`\\\`\\\`
+
+### Headless UI libraries — use karo
+
+Bana mat lo scratch se — accessible primitives already exist:
+- **Radix UI** (radix-ui.com) — unstyled, fully accessible
+- **Headless UI** — Tailwind team, works great with Next.js
+- **React Aria** (Adobe) — hooks-based
+
+### Testing tools
+
+1. **axe DevTools** — browser extension, instant audit
+2. **Lighthouse** → Accessibility tab
+3. **WAVE** (webaim.org/extension) — visual overlays
+4. **Keyboard test** — mouse off, Tab/Shift+Tab/Enter/Esc only se navigate
+5. **Screen reader**:
+   - Mac: VoiceOver (Cmd+F5)
+   - Windows: NVDA (free)
+   - Mobile: TalkBack (Android), VoiceOver (iOS)
+
+### Quick checklist
+
+- [ ] \`<html lang>\` set
+- [ ] Semantic HTML (\`<button>\`, \`<a>\`, landmarks)
+- [ ] All images have \`alt\` (empty for decorative)
+- [ ] Icon buttons have \`aria-label\`
+- [ ] Forms labels + error messaging
+- [ ] Focus visible on all interactive
+- [ ] Modals: focus trap + Escape + focus return
+- [ ] Color contrast ≥ 4.5:1
+- [ ] Keyboard-only navigation works
+- [ ] axe DevTools passes
+- [ ] Lighthouse a11y score 95+
+
+### Mistakes
+
+- ❌ \`<div onClick={...}>\` button — not keyboard accessible, no SR role
+- ❌ \`<a onClick={...} href="#">\` — use \`<button>\` instead
+- ❌ Icon-only button bina \`aria-label\` — screen reader blank hears
+- ❌ Modal me focus trap nahi — Tab se bahar jaa sakta
+- ❌ Color-only error indicator — colorblind users miss
+- ❌ Autoplay with sound — a11y disaster`,
+    example: `// ========== 1. Semantic landmark structure ==========
+// app/layout.tsx
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <a href="#main" className="skip-link">Skip to main content</a>
+
+        <header>
+          <nav aria-label="Primary">
+            <Link href="/">Home</Link>
+            <Link href="/about">About</Link>
+          </nav>
+        </header>
+
+        <main id="main">{children}</main>
+
+        <footer>
+          <nav aria-label="Footer">...</nav>
+        </footer>
+      </body>
+    </html>
+  );
+}
+
+// globals.css
+// .skip-link {
+//   position: absolute;
+//   left: -10000px;
+// }
+// .skip-link:focus {
+//   left: 1rem;
+//   top: 1rem;
+//   background: white;
+//   padding: 0.5rem 1rem;
+//   border: 2px solid black;
+//   z-index: 1000;
+// }
+
+// ========== 2. Accessible form ==========
+'use client';
+import { useState } from 'react';
+
+export function LoginForm() {
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+
+  return (
+    <form noValidate>
+      <div>
+        <label htmlFor="email">Email address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? 'email-error' : undefined}
+        />
+        {errors.email && (
+          <p id="email-error" role="alert">{errors.email}</p>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          minLength={8}
+          aria-invalid={!!errors.password}
+          aria-describedby={\`password-help \${errors.password ? 'password-error' : ''}\`.trim()}
+        />
+        <p id="password-help">Must be at least 8 characters.</p>
+        {errors.password && (
+          <p id="password-error" role="alert">{errors.password}</p>
+        )}
+      </div>
+
+      <button type="submit">Sign in</button>
+    </form>
+  );
+}
+
+// ========== 3. Accessible icon-only button ==========
+export function IconButton({ onClick, label, icon }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}      // what SR reads
+      type="button"
+    >
+      {icon}
+    </button>
+  );
+}
+
+// ========== 4. Accessible modal with focus trap ==========
+// npm install focus-trap-react
+'use client';
+import FocusTrap from 'focus-trap-react';
+import { useEffect } from 'react';
+
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', handler);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handler);
+      document.body.style.overflow = '';
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <FocusTrap>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        className="fixed inset-0 bg-black/50 flex items-center justify-center"
+        onClick={onClose}
+      >
+        <div
+          className="bg-white p-6 rounded max-w-md w-full"
+          onClick={e => e.stopPropagation()}
+        >
+          <h2 id="modal-title">{title}</h2>
+          {children}
+          <button onClick={onClose} aria-label="Close dialog">×</button>
+        </div>
+      </div>
+    </FocusTrap>
+  );
+}
+
+// ========== 5. Live region for toasts ==========
+'use client';
+import { useState, useEffect } from 'react';
+
+export function ToastContainer() {
+  const [toasts, setToasts] = useState<string[]>([]);
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className="fixed bottom-4 right-4 space-y-2"
+    >
+      {toasts.map((t, i) => <div key={i} className="toast">{t}</div>)}
+    </div>
+  );
+}
+
+// Critical error toast
+<div role="alert" aria-live="assertive">
+  Payment failed
+</div>
+
+// ========== 6. Accessible loading state ==========
+// app/dashboard/loading.tsx
+export default function Loading() {
+  return (
+    <div role="status" aria-live="polite" className="flex items-center justify-center p-8">
+      <span className="sr-only">Loading dashboard...</span>
+      <svg
+        aria-hidden="true"
+        className="animate-spin h-8 w-8"
+        viewBox="0 0 24 24"
+      >
+        <circle cx="12" cy="12" r="10" strokeWidth="4" stroke="currentColor" fill="none" strokeDasharray="30 30" />
+      </svg>
+    </div>
+  );
+}
+
+// ========== 7. Images with proper alt ==========
+import Image from 'next/image';
+
+// Informative
+<Image src="/hero.jpg" alt="Team celebrating product launch" width={1200} height={600} />
+
+// Decorative (purely visual)
+<Image src="/divider.svg" alt="" aria-hidden="true" width={100} height={2} />
+
+// Functional (in a link)
+<Link href="/">
+  <Image src="/logo.png" alt="Example Co home" width={120} height={40} />
+</Link>
+
+// ========== 8. Headless UI example (Radix Dialog) ==========
+// npm install @radix-ui/react-dialog
+import * as Dialog from '@radix-ui/react-dialog';
+
+export function MyDialog() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Open</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 bg-black/50" />
+        <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded">
+          <Dialog.Title>Confirm</Dialog.Title>
+          <Dialog.Description>Are you sure?</Dialog.Description>
+          <Dialog.Close>Cancel</Dialog.Close>
+          <button>Confirm</button>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+// Radix handles focus trap, escape, aria-* attributes, etc.
+
+// ========== Audit commands ==========
+// $ npm install -D @axe-core/react
+// Add to app in dev only:
+// if (process.env.NODE_ENV !== 'production') {
+//   import('@axe-core/react').then((axe) => {
+//     axe.default(React, ReactDOM, 1000);
+//   });
+// }
+
+// $ npm install -D eslint-plugin-jsx-a11y
+// Add to .eslintrc:
+// extends: ['plugin:jsx-a11y/recommended']
 `,
   },
   {
@@ -22097,7 +23891,6 @@ module.exports = {
 // SVG is already scalable — inline <svg> or <img> is fine
 `,
   },
-
   {
     question: "What is next/third-parties, and how does it help with Google Analytics or YouTube embeds?",
     difficulty: 'Medium',
@@ -24566,6 +26359,593 @@ export default function Header() {
 }
 `,
   },
+{
+    question: "What are common patterns for role-based access / protected routes in Next.js?",
+    difficulty: 'Medium',
+    answer: `There's no single approach — you combine middleware + layout + per-route checks for defense in depth.
+
+**Layer 1 — Middleware** (fast first gate, edge-runtime):
+\`\`\`ts
+// middleware.ts
+import { NextResponse, type NextRequest } from 'next/server';
+
+export function middleware(req: NextRequest) {
+  const token = req.cookies.get('session')?.value;
+  const path = req.nextUrl.pathname;
+
+  if (path.startsWith('/dashboard') && !token) {
+    const url = new URL('/login', req.url);
+    url.searchParams.set('from', path);
+    return NextResponse.redirect(url);
+  }
+  return NextResponse.next();
+}
+
+export const config = { matcher: ['/dashboard/:path*', '/admin/:path*'] };
+\`\`\`
+Fast, but limited — can't fully verify tokens (edge crypto cost), can't read DB.
+
+**Layer 2 — Layout check** (per-section auth):
+\`\`\`tsx
+// app/(app)/layout.tsx
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export default async function AppLayout({ children }) {
+  const session = await auth();
+  if (!session?.user) redirect('/login');
+  return <>{children}</>;
+}
+\`\`\`
+
+**Layer 3 — Role check in sub-layout**:
+\`\`\`tsx
+// app/(app)/admin/layout.tsx
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export default async function AdminLayout({ children }) {
+  const session = await auth();
+  if (!session?.user) redirect('/login');
+  if (session.user.role !== 'admin') redirect('/');
+  return <>{children}</>;
+}
+\`\`\`
+
+**Layer 4 — Per-mutation check** (Server Actions / Route Handlers):
+\`\`\`ts
+'use server';
+import { auth } from '@/auth';
+
+export async function deletePost(id: string) {
+  const session = await auth();
+  if (!session?.user) throw new Error('Unauthorized');
+
+  const post = await prisma.post.findUnique({ where: { id } });
+  if (!post) throw new Error('Not found');
+  if (post.authorId !== session.user.id && session.user.role !== 'admin') {
+    throw new Error('Forbidden');
+  }
+
+  await prisma.post.delete({ where: { id } });
+}
+\`\`\`
+
+**Layer 5 — DB row-level filter** — even if someone bypasses the check, queries are scoped:
+\`\`\`ts
+const myPosts = await prisma.post.findMany({ where: { authorId: session.user.id } });
+\`\`\`
+
+**Auth helper** (reusable):
+\`\`\`ts
+// lib/auth-guards.ts
+import 'server-only';
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export async function requireUser() {
+  const session = await auth();
+  if (!session?.user) redirect('/login');
+  return session.user;
+}
+
+export async function requireRole(role: string | string[]) {
+  const user = await requireUser();
+  const roles = Array.isArray(role) ? role : [role];
+  if (!roles.includes(user.role)) redirect('/');
+  return user;
+}
+
+export async function requireOwner(resource: { authorId: string }) {
+  const user = await requireUser();
+  if (user.id !== resource.authorId && user.role !== 'admin') {
+    redirect('/');
+  }
+  return user;
+}
+\`\`\`
+
+**Advanced — permission-based (not just roles)**:
+\`\`\`ts
+export type Permission = 'post:create' | 'post:delete:any' | 'admin:panel';
+
+const ROLE_PERMISSIONS = {
+  admin: ['post:create', 'post:delete:any', 'admin:panel'],
+  editor: ['post:create'],
+  user: [],
+} satisfies Record<string, Permission[]>;
+
+export function hasPermission(user: User, perm: Permission) {
+  return ROLE_PERMISSIONS[user.role]?.includes(perm);
+}
+\`\`\`
+
+**Client-side** — hide UI the user can't use, but never trust it for security:
+\`\`\`tsx
+'use client';
+import { useSession } from 'next-auth/react';
+
+export function DeleteButton({ post }) {
+  const { data: session } = useSession();
+  if (session?.user?.id !== post.authorId) return null;
+  return <button>Delete</button>;
+}
+\`\`\``,
+    hinglish: `### Defense in depth — multiple layers
+
+**Rule**: trust kuch bhi nahi. Har layer apna check kare.
+
+### Layer 1 — Middleware (fast gate)
+
+\\\`\\\`\\\`ts
+// middleware.ts
+import { NextResponse, type NextRequest } from 'next/server';
+
+export function middleware(req: NextRequest) {
+  const token = req.cookies.get('session')?.value;
+  const path = req.nextUrl.pathname;
+
+  // Protected paths
+  if ((path.startsWith('/dashboard') || path.startsWith('/admin')) && !token) {
+    const url = new URL('/login', req.url);
+    url.searchParams.set('from', path);
+    return NextResponse.redirect(url);
+  }
+
+  // Redirect logged-in from auth pages
+  if (path === '/login' && token) {
+    return NextResponse.redirect(new URL('/dashboard', req.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/admin/:path*', '/login'],
+};
+\\\`\\\`\\\`
+
+Middleware fast hai (edge). Lekin:
+- Cookie exist check only (full JWT verify heavy)
+- DB touch nahi kar sakti
+- Isliye "first layer" — final answer nahi
+
+### Layer 2 — Layout check (per-section)
+
+\\\`\\\`\\\`jsx
+// app/(app)/layout.tsx
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export default async function AppLayout({ children }) {
+  const session = await auth();   // full JWT verify + DB lookup
+  if (!session?.user) redirect('/login');
+  return <>{children}</>;
+}
+\\\`\\\`\\\`
+
+Yahan **full auth verify** hoti hai.
+
+### Layer 3 — Role check in sub-layout
+
+\\\`\\\`\\\`jsx
+// app/(app)/admin/layout.tsx
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export default async function AdminLayout({ children }) {
+  const session = await auth();
+  if (!session?.user) redirect('/login');
+  if (session.user.role !== 'admin') redirect('/');
+  return <>{children}</>;
+}
+\\\`\\\`\\\`
+
+### Layer 4 — Per-mutation check (Server Action / Route Handler)
+
+Har sensitive mutation me re-verify, kyunki:
+- User direct API call kar sakta (middleware bypass impossible, but check zaroori)
+- Ownership verify karna hai (admin ki har user ki post nahi)
+
+\\\`\\\`\\\`ts
+'use server';
+import { auth } from '@/auth';
+
+export async function deletePost(id: string) {
+  const session = await auth();
+  if (!session?.user) throw new Error('Unauthorized');
+
+  const post = await prisma.post.findUnique({ where: { id } });
+  if (!post) throw new Error('Not found');
+
+  // Ownership check
+  if (post.authorId !== session.user.id && session.user.role !== 'admin') {
+    throw new Error('Forbidden');
+  }
+
+  await prisma.post.delete({ where: { id } });
+}
+\\\`\\\`\\\`
+
+### Layer 5 — DB row-level filter
+
+Har query me scope lagao:
+
+\\\`\\\`\\\`ts
+// ❌ WRONG — admin bhi sab dekh sakta hai, lekin regular user bhi
+const posts = await prisma.post.findMany();
+
+// ✓ Scoped query
+const myPosts = await prisma.post.findMany({
+  where: { authorId: session.user.id },
+});
+\\\`\\\`\\\`
+
+### Reusable auth helpers
+
+\\\`\\\`\\\`ts
+// lib/auth-guards.ts
+import 'server-only';
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export async function requireUser() {
+  const session = await auth();
+  if (!session?.user) redirect('/login');
+  return session.user;
+}
+
+export async function requireRole(role: string | string[]) {
+  const user = await requireUser();
+  const roles = Array.isArray(role) ? role : [role];
+  if (!roles.includes(user.role)) redirect('/');
+  return user;
+}
+
+export async function requireOwner(resource: { authorId: string }) {
+  const user = await requireUser();
+  if (user.id !== resource.authorId && user.role !== 'admin') {
+    throw new Error('Forbidden');
+  }
+  return user;
+}
+\\\`\\\`\\\`
+
+### Permission-based (better than role-based for large apps)
+
+\\\`\\\`\\\`ts
+export type Permission =
+  | 'post:create'
+  | 'post:edit:own'
+  | 'post:delete:own'
+  | 'post:delete:any'
+  | 'admin:panel';
+
+const ROLES = {
+  admin: ['post:create', 'post:delete:any', 'admin:panel'],
+  editor: ['post:create', 'post:edit:own', 'post:delete:own'],
+  user: [],
+} satisfies Record<string, Permission[]>;
+
+export function can(user: { role: string }, perm: Permission): boolean {
+  return ROLES[user.role as keyof typeof ROLES]?.includes(perm) ?? false;
+}
+
+// Usage
+if (!can(session.user, 'post:delete:any')) {
+  throw new Error('Forbidden');
+}
+\\\`\\\`\\\`
+
+### Client-side — UI only, never security
+
+\\\`\\\`\\\`jsx
+'use client';
+import { useSession } from 'next-auth/react';
+
+export function DeleteButton({ post }) {
+  const { data: session } = useSession();
+  if (session?.user?.id !== post.authorId && session?.user?.role !== 'admin') {
+    return null;   // HIDE button
+  }
+  return <button onClick={deletePost}>Delete</button>;
+}
+\\\`\\\`\\\`
+
+Button hide karo — but server pe bhi check! User DevTools me \`display: none\` remove kar sakta.
+
+### Mistakes
+
+- ❌ Sirf middleware pe depend karna — DB level check skip
+- ❌ Client-side role check — user manipulate kar sakta
+- ❌ Server Action me ownership check skip — user A, user B ki post delete
+- ❌ Role string match hard-code every file — maintenance nightmare
+- ❌ Permission list code me scattered — hard to audit`,
+    example: `// ========== 1. middleware.ts — fast first-pass ==========
+import { NextResponse, type NextRequest } from 'next/server';
+
+export function middleware(req: NextRequest) {
+  const token = req.cookies.get('session')?.value;
+  const path = req.nextUrl.pathname;
+
+  // Public paths
+  const publicPaths = ['/', '/login', '/signup', '/pricing', '/about'];
+  if (publicPaths.includes(path)) {
+    // Redirect logged-in users away from auth pages
+    if ((path === '/login' || path === '/signup') && token) {
+      return NextResponse.redirect(new URL('/dashboard', req.url));
+    }
+    return NextResponse.next();
+  }
+
+  // Protected paths — require session cookie
+  if (!token) {
+    const url = new URL('/login', req.url);
+    url.searchParams.set('from', path);
+    return NextResponse.redirect(url);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api).*)'],
+};
+
+// ========== 2. Auth guard helpers ==========
+// lib/auth-guards.ts
+import 'server-only';
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+import { forbidden, notFound } from 'next/navigation';   // Next 15+
+
+export async function requireUser() {
+  const session = await auth();
+  if (!session?.user) redirect('/login');
+  return session.user;
+}
+
+export async function requireRole(role: string | string[]) {
+  const user = await requireUser();
+  const allowed = Array.isArray(role) ? role : [role];
+  if (!allowed.includes(user.role)) {
+    throw new Error('Forbidden');
+  }
+  return user;
+}
+
+export async function requireAdmin() {
+  return requireRole('admin');
+}
+
+// ========== 3. Permission system ==========
+// lib/permissions.ts
+export type Permission =
+  | 'post:create'
+  | 'post:read'
+  | 'post:edit:own'
+  | 'post:edit:any'
+  | 'post:delete:own'
+  | 'post:delete:any'
+  | 'user:invite'
+  | 'user:remove'
+  | 'admin:panel'
+  | 'billing:manage';
+
+const ROLE_PERMISSIONS = {
+  admin: [
+    'post:create', 'post:read', 'post:edit:any', 'post:delete:any',
+    'user:invite', 'user:remove', 'admin:panel', 'billing:manage',
+  ],
+  editor: [
+    'post:create', 'post:read', 'post:edit:own', 'post:delete:own',
+  ],
+  user: ['post:read'],
+} as const satisfies Record<string, readonly Permission[]>;
+
+export function can(
+  user: { role: keyof typeof ROLE_PERMISSIONS },
+  perm: Permission
+): boolean {
+  return (ROLE_PERMISSIONS[user.role] as readonly Permission[]).includes(perm);
+}
+
+export function canOwn(
+  user: { id: string; role: keyof typeof ROLE_PERMISSIONS },
+  perm: 'edit' | 'delete',
+  resource: { authorId: string }
+): boolean {
+  const any = perm === 'edit' ? 'post:edit:any' : 'post:delete:any';
+  const own = perm === 'edit' ? 'post:edit:own' : 'post:delete:own';
+  if (can(user, any)) return true;
+  return resource.authorId === user.id && can(user, own);
+}
+
+// ========== 4. Section layout — require auth ==========
+// app/(app)/layout.tsx
+import { requireUser } from '@/lib/auth-guards';
+import { Sidebar } from './Sidebar';
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireUser();   // redirect to /login if not signed in
+
+  return (
+    <div className="flex h-screen">
+      <Sidebar user={user} />
+      <main className="flex-1 overflow-auto">{children}</main>
+    </div>
+  );
+}
+
+// app/(app)/admin/layout.tsx
+import { requireAdmin } from '@/lib/auth-guards';
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireAdmin();   // only admins pass
+  return <>{children}</>;
+}
+
+// ========== 5. Server Actions with per-resource check ==========
+// app/posts/actions.ts
+'use server';
+import { requireUser } from '@/lib/auth-guards';
+import { can, canOwn } from '@/lib/permissions';
+import { prisma } from '@/lib/db';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+
+export async function createPost(formData: FormData) {
+  const user = await requireUser();
+  if (!can(user, 'post:create')) throw new Error('Forbidden');
+
+  const post = await prisma.post.create({
+    data: {
+      title: String(formData.get('title')),
+      content: String(formData.get('content')),
+      authorId: user.id,
+    },
+  });
+  revalidatePath('/posts');
+  redirect(\`/posts/\${post.id}\`);
+}
+
+export async function editPost(id: string, formData: FormData) {
+  const user = await requireUser();
+
+  const post = await prisma.post.findUnique({ where: { id } });
+  if (!post) throw new Error('Not found');
+
+  if (!canOwn(user, 'edit', post)) throw new Error('Forbidden');
+
+  await prisma.post.update({
+    where: { id },
+    data: {
+      title: String(formData.get('title')),
+      content: String(formData.get('content')),
+    },
+  });
+  revalidatePath(\`/posts/\${id}\`);
+}
+
+export async function deletePost(id: string) {
+  const user = await requireUser();
+
+  const post = await prisma.post.findUnique({ where: { id } });
+  if (!post) return;
+
+  if (!canOwn(user, 'delete', post)) throw new Error('Forbidden');
+
+  await prisma.post.delete({ where: { id } });
+  revalidatePath('/posts');
+}
+
+// ========== 6. Route Handlers with checks ==========
+// app/api/admin/users/route.ts
+import { NextResponse } from 'next/server';
+import { requireRole } from '@/lib/auth-guards';
+import { prisma } from '@/lib/db';
+
+export async function GET() {
+  try {
+    await requireRole('admin');
+  } catch {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+
+  const users = await prisma.user.findMany();
+  return NextResponse.json(users);
+}
+
+// ========== 7. Row-level DB filters ==========
+// Lower bound of safety — even if higher checks fail, data scoped
+export async function getMyPosts() {
+  const user = await requireUser();
+
+  return prisma.post.findMany({
+    where: { authorId: user.id },   // ALWAYS filter by user
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+// For multi-tenant apps
+export async function getOrgData(orgId: string) {
+  const user = await requireUser();
+
+  // Verify user belongs to org
+  const membership = await prisma.orgMember.findUnique({
+    where: { userId_orgId: { userId: user.id, orgId } },
+  });
+  if (!membership) throw new Error('Forbidden');
+
+  return prisma.data.findMany({
+    where: { orgId },   // scope by org
+  });
+}
+
+// ========== 8. Client-side UI hiding ==========
+// app/components/DeleteButton.tsx
+'use client';
+import { useSession } from 'next-auth/react';
+import { can, canOwn } from '@/lib/permissions';
+
+export function DeleteButton({ post }: { post: any }) {
+  const { data: session } = useSession();
+  if (!session?.user) return null;
+
+  const user = session.user as any;
+  if (!canOwn(user, 'delete', post)) return null;   // hide if can't
+
+  return (
+    <form action={async () => {
+      await fetch(\`/api/posts/\${post.id}\`, { method: 'DELETE' });
+    }}>
+      <button type="submit">Delete</button>
+    </form>
+  );
+}
+
+// Button hidden client-side — but server STILL checks permissions
+// (user could inspect & remove display: none; server block saves them)
+
+// ========== Testing permissions ==========
+// __tests__/permissions.test.ts
+import { can, canOwn } from '@/lib/permissions';
+
+test('admin can delete any post', () => {
+  const admin = { id: 'a', role: 'admin' as const };
+  const post = { authorId: 'b' };
+  expect(canOwn(admin, 'delete', post)).toBe(true);
+});
+
+test('user can delete only own post', () => {
+  const user = { id: 'a', role: 'user' as const };
+  const ownPost = { authorId: 'a' };
+  const otherPost = { authorId: 'b' };
+  expect(canOwn(user, 'delete', ownPost)).toBe(false);   // user role doesn't have post:delete:own
+  expect(canOwn(user, 'delete', otherPost)).toBe(false);
+});
+`,
+  },
   {
     question: "What does 'progressive enhancement' mean in Next.js, and how do you achieve it?",
     difficulty: 'Medium',
@@ -25975,7 +28355,6 @@ export class ApiClient {
 // Start with /api/users; then /api/v2/users — now /api/users is ambiguous
 `,
   },
-
   {
     question: "What are common Next.js performance pitfalls that silently slow apps down?",
     difficulty: 'Hard',
@@ -26442,6 +28821,1114 @@ export function middleware(req: NextRequest) {
 // - Replace heavy libs (moment → date-fns or Intl)
 // - Use next/image, next/font, next/script
 // - Cache aggressively; tag; invalidate narrowly
+`,
+  },
+{
+    question: "How do you design a Next.js app for multi-tenancy (one codebase, many customers)?",
+    difficulty: 'Hard',
+    answer: `Multi-tenancy = one application instance serves multiple customers (tenants), with data isolation. Common patterns:
+
+**Subdomain-based** (most common for SaaS): \`acme.myapp.com\`, \`globex.myapp.com\`.
+
+**Path-based**: \`myapp.com/acme\`, \`myapp.com/globex\`.
+
+**Custom domain** (whitelabel): \`acme.com\`, \`store.globex.com\`.
+
+**Identify the tenant** in middleware:
+\`\`\`ts
+// middleware.ts
+import { NextRequest, NextResponse } from 'next/server';
+
+export function middleware(req: NextRequest) {
+  const host = req.headers.get('host') ?? '';
+  let tenantSlug: string | null = null;
+
+  if (host.endsWith('.myapp.com')) {
+    tenantSlug = host.replace('.myapp.com', '');
+  } else {
+    // Custom domain — lookup
+    tenantSlug = await lookupCustomDomain(host);
+  }
+
+  const res = NextResponse.next();
+  if (tenantSlug) res.headers.set('x-tenant-slug', tenantSlug);
+  return res;
+}
+\`\`\`
+
+**Read tenant in Server Components**:
+\`\`\`ts
+// lib/tenant.ts
+import 'server-only';
+import { headers } from 'next/headers';
+import { prisma } from '@/lib/db';
+import { cache } from 'react';
+
+export const getCurrentTenant = cache(async () => {
+  const slug = headers().get('x-tenant-slug');
+  if (!slug) return null;
+
+  return prisma.tenant.findUnique({
+    where: { slug },
+    select: { id: true, slug: true, name: true, settings: true, plan: true },
+  });
+});
+\`\`\`
+
+**Use it everywhere**:
+\`\`\`tsx
+// app/dashboard/page.tsx
+import { getCurrentTenant } from '@/lib/tenant';
+import { notFound } from 'next/navigation';
+
+export default async function Dashboard() {
+  const tenant = await getCurrentTenant();
+  if (!tenant) notFound();
+
+  const posts = await prisma.post.findMany({
+    where: { tenantId: tenant.id },   // ALWAYS scope
+  });
+
+  return <main style={{ ['--accent' as any]: tenant.settings.accentColor }}>
+    <h1>{tenant.name}</h1>
+    {/* ... */}
+  </main>;
+}
+\`\`\`
+
+**Data isolation strategies**:
+1. **Shared DB with \`tenantId\` column** — scope every query. Simplest, most common.
+2. **Schema-per-tenant** (Postgres) — stronger isolation, harder ops.
+3. **Database-per-tenant** — strongest, expensive.
+
+Row-level: ALL queries scoped. Use helper that enforces:
+\`\`\`ts
+// lib/tenant-db.ts
+export async function getTenantPosts(tenantId: string) {
+  return prisma.post.findMany({ where: { tenantId } });
+}
+\`\`\`
+Never expose a raw \`prisma.post.findMany({})\`.
+
+**Custom domains** — map in DB:
+\`\`\`sql
+CREATE TABLE tenants (
+  id UUID PRIMARY KEY,
+  slug TEXT UNIQUE,
+  custom_domain TEXT UNIQUE,   -- store.acme.com
+  ...
+);
+\`\`\`
+
+**On Vercel**:
+- Add the apex and wildcard subdomain (\`myapp.com\`, \`*.myapp.com\`).
+- For custom domains, use Vercel's domains API to add them programmatically when a tenant adds their domain.
+- Issue SSL certs via Vercel automatically.
+
+**DNS**: tenant sets \`CNAME\` to \`cname.vercel-dns.com\` or an A record.
+
+**Theming**: tenant customization via CSS variables, logo, colors stored in DB.
+
+**Rate limiting per tenant**: \`identifier = tenant.id + user.id\`.
+
+**Routing** (path-based):
+\`\`\`
+app/
+  [tenant]/
+    layout.tsx       ← reads params.tenant
+    dashboard/
+      page.tsx
+\`\`\`
+
+**Pitfalls**:
+- Forgetting \`tenantId\` scope in ONE query → data leak.
+- Caching tenant-specific data globally → wrong tenant's data.
+- Middleware fetching DB → slow; cache lookups.
+- Custom domain SSL provisioning takes time (~1 min).`,
+    hinglish: `### Multi-tenancy — 3 patterns
+
+| Pattern | URL | Example |
+|---|---|---|
+| **Subdomain** | \`{tenant}.app.com\` | \`acme.myapp.com\` |
+| **Path** | \`app.com/{tenant}\` | \`myapp.com/acme\` |
+| **Custom domain** | \`tenant-owned-domain.com\` | \`acme.com\`, \`shop.acme.com\` |
+
+Subdomain sabse common SaaS pattern.
+
+### Tenant identify — middleware
+
+\\\`\\\`\\\`ts
+// middleware.ts
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function middleware(req: NextRequest) {
+  const host = req.headers.get('host') ?? '';
+  let tenantSlug: string | null = null;
+
+  if (host.endsWith('.myapp.com')) {
+    tenantSlug = host.replace('.myapp.com', '');
+  } else if (host !== 'myapp.com') {
+    // Custom domain — DB lookup
+    tenantSlug = await lookupCustomDomain(host);
+  }
+
+  if (!tenantSlug && req.nextUrl.pathname !== '/') {
+    return NextResponse.redirect(new URL('/', req.url));
+  }
+
+  const res = NextResponse.next();
+  if (tenantSlug) res.headers.set('x-tenant-slug', tenantSlug);
+  return res;
+}
+\\\`\\\`\\\`
+
+### Tenant access in Server Components
+
+\\\`\\\`\\\`ts
+// lib/tenant.ts
+import 'server-only';
+import { headers } from 'next/headers';
+import { cache } from 'react';
+import { prisma } from '@/lib/db';
+
+export const getCurrentTenant = cache(async () => {
+  const slug = headers().get('x-tenant-slug');
+  if (!slug) return null;
+
+  return prisma.tenant.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      settings: true,
+      plan: true,
+    },
+  });
+});
+\\\`\\\`\\\`
+
+\`cache()\` dedupes per request — same tenant fetch 10 times = 1 DB query.
+
+### Scoped queries — EVERYWHERE
+
+\\\`\\\`\\\`ts
+// ❌ WRONG — no scope
+const posts = await prisma.post.findMany();
+
+// ✓ Always scope
+const tenant = await getCurrentTenant();
+const posts = await prisma.post.findMany({
+  where: { tenantId: tenant.id },
+});
+\\\`\\\`\\\`
+
+**Helper pattern**:
+\\\`\\\`\\\`ts
+// lib/tenant-db.ts
+export async function tenantPosts() {
+  const tenant = await getCurrentTenant();
+  if (!tenant) throw new Error('No tenant');
+  return prisma.post.findMany({ where: { tenantId: tenant.id } });
+}
+\\\`\\\`\\\`
+
+Never expose raw \`prisma.post.findMany({})\` outside helpers.
+
+### Data isolation levels
+
+| Level | Isolation | Cost | Ops |
+|---|---|---|---|
+| **Row (\`tenantId\` col)** | Weak-Medium | Low | Easy |
+| **Schema-per-tenant (Postgres)** | Strong | Medium | Hard |
+| **DB-per-tenant** | Strongest | High | Hardest |
+
+Default: row-level + strict scoping + tests.
+
+### Theming per tenant
+
+\\\`\\\`\\\`jsx
+// app/layout.tsx
+import { getCurrentTenant } from '@/lib/tenant';
+
+export default async function Layout({ children }) {
+  const tenant = await getCurrentTenant();
+  const brand = tenant?.settings ?? { accentColor: '#3b82f6', logo: '/logo.svg' };
+
+  return (
+    <html style={{ ['--brand-accent' as any]: brand.accentColor }}>
+      <body>
+        <header>
+          <img src={brand.logo} alt={tenant?.name ?? 'App'} />
+        </header>
+        {children}
+      </body>
+    </html>
+  );
+}
+\\\`\\\`\\\`
+
+### Custom domains
+
+\\\`\\\`\\\`sql
+CREATE TABLE tenants (
+  id UUID PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  custom_domain TEXT UNIQUE,
+  ...
+);
+\\\`\\\`\\\`
+
+**Flow**:
+1. Customer adds \`shop.acme.com\` in settings
+2. Backend calls Vercel API → \`vercel.domains.addDomain('shop.acme.com', { projectId })\`
+3. Vercel instructions customer → DNS: \`CNAME shop → cname.vercel-dns.com\`
+4. Verified: SSL auto-provisioned
+
+**Middleware lookup** cache karo (Redis) — har request DB mehenga.
+
+### Path-based variant
+
+\\\`\\\`\\\`
+app/
+  [tenant]/
+    layout.tsx
+    dashboard/
+      page.tsx
+\\\`\\\`\\\`
+
+\\\`\\\`\\\`jsx
+// app/[tenant]/layout.tsx
+export default async function TenantLayout({ params, children }) {
+  const tenant = await prisma.tenant.findUnique({ where: { slug: params.tenant } });
+  if (!tenant) notFound();
+  return <>{children}</>;
+}
+\\\`\\\`\\\`
+
+### Rate limiting per tenant
+
+\\\`\\\`\\\`ts
+import { Ratelimit } from '@upstash/ratelimit';
+
+const limit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(100, '1 m'),
+});
+
+const tenant = await getCurrentTenant();
+const { success } = await limit.limit(\`\${tenant.id}:\${userId}\`);
+\\\`\\\`\\\`
+
+### Mistakes
+
+- ❌ **Ek bhi query tenantId miss** — data leak, serious
+- ❌ Caching global without tenant key — cross-tenant wrong data
+- ❌ Middleware me DB call without cache — slow
+- ❌ Custom domain SSL provision time underestimate (~1 min)
+- ❌ Tenant admin ko own tenantId manipulate karne dena — row-level bypass`,
+    example: `// ========== 1. Schema ==========
+// prisma/schema.prisma
+// model Tenant {
+//   id            String   @id @default(cuid())
+//   slug          String   @unique
+//   customDomain  String?  @unique
+//   name          String
+//   settings      Json
+//   plan          String   @default("free")
+//   createdAt     DateTime @default(now())
+//
+//   users         User[]
+//   posts         Post[]
+//   products      Product[]
+// }
+//
+// model User {
+//   id        String  @id @default(cuid())
+//   email     String
+//   name      String
+//   tenantId  String
+//   tenant    Tenant  @relation(fields: [tenantId], references: [id])
+//
+//   @@unique([email, tenantId])   // same email different tenants OK
+// }
+//
+// model Post {
+//   id        String  @id @default(cuid())
+//   title     String
+//   content   String
+//   tenantId  String
+//   tenant    Tenant  @relation(fields: [tenantId], references: [id])
+//
+//   @@index([tenantId])
+// }
+
+// ========== 2. Middleware — tenant from subdomain/custom domain ==========
+// middleware.ts
+import { NextRequest, NextResponse } from 'next/server';
+
+const ROOT_DOMAIN = 'myapp.com';
+
+export async function middleware(req: NextRequest) {
+  const host = req.headers.get('host') ?? '';
+  const path = req.nextUrl.pathname;
+
+  let tenantSlug: string | null = null;
+  let isCustomDomain = false;
+
+  // Case 1: subdomain
+  if (host.endsWith(\`.\${ROOT_DOMAIN}\`)) {
+    const sub = host.replace(\`.\${ROOT_DOMAIN}\`, '');
+    if (sub !== 'www') tenantSlug = sub;
+  }
+  // Case 2: custom domain
+  else if (host !== ROOT_DOMAIN && host !== \`www.\${ROOT_DOMAIN}\`) {
+    isCustomDomain = true;
+    // Look up via KV / Redis — avoid DB in edge middleware
+    const cached = await lookupDomainCache(host);
+    tenantSlug = cached;
+  }
+
+  // Marketing site routes (apex domain)
+  if (!tenantSlug && !isCustomDomain) {
+    return NextResponse.next();   // public marketing site
+  }
+
+  // Protected tenant area but no tenant found
+  if (!tenantSlug && isCustomDomain) {
+    return NextResponse.rewrite(new URL('/invalid-domain', req.url));
+  }
+
+  // Pass tenant to downstream
+  const res = NextResponse.next();
+  res.headers.set('x-tenant-slug', tenantSlug!);
+  return res;
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|public).*)'],
+};
+
+async function lookupDomainCache(host: string): Promise<string | null> {
+  // Edge-compatible — use Upstash Redis or Vercel KV
+  // Cached for 5 min
+  return null;   // stub
+}
+
+// ========== 3. Tenant helper (in Server Components) ==========
+// lib/tenant.ts
+import 'server-only';
+import { headers } from 'next/headers';
+import { cache } from 'react';
+import { prisma } from '@/lib/db';
+
+export const getCurrentTenant = cache(async () => {
+  const slug = headers().get('x-tenant-slug');
+  if (!slug) return null;
+
+  return prisma.tenant.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      customDomain: true,
+      settings: true,
+      plan: true,
+    },
+  });
+});
+
+export async function requireTenant() {
+  const tenant = await getCurrentTenant();
+  if (!tenant) throw new Error('No tenant in request');
+  return tenant;
+}
+
+// ========== 4. Scoped query helpers ==========
+// lib/tenant-db.ts
+import 'server-only';
+import { prisma } from '@/lib/db';
+import { requireTenant } from './tenant';
+
+export async function tenantPosts() {
+  const tenant = await requireTenant();
+  return prisma.post.findMany({
+    where: { tenantId: tenant.id },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+export async function tenantPost(id: string) {
+  const tenant = await requireTenant();
+  return prisma.post.findFirst({
+    where: { id, tenantId: tenant.id },
+  });
+}
+
+export async function tenantUsers() {
+  const tenant = await requireTenant();
+  return prisma.user.findMany({ where: { tenantId: tenant.id } });
+}
+
+// ========== 5. Layout — apply tenant theming ==========
+// app/layout.tsx
+import { getCurrentTenant } from '@/lib/tenant';
+import { notFound } from 'next/navigation';
+
+export default async function RootLayout({ children }) {
+  const tenant = await getCurrentTenant();
+
+  const brand = tenant?.settings as any ?? {
+    accent: '#3b82f6',
+    logo: '/default-logo.svg',
+    font: 'Inter',
+  };
+
+  return (
+    <html lang="en" style={{
+      ['--brand-accent' as any]: brand.accent,
+      ['--brand-font' as any]: brand.font,
+    }}>
+      <body style={{ fontFamily: 'var(--brand-font)' }}>
+        <header>
+          <img src={brand.logo} alt={tenant?.name ?? 'App'} width={120} height={40} />
+        </header>
+        {children}
+      </body>
+    </html>
+  );
+}
+
+// ========== 6. Dashboard page — scoped data ==========
+// app/dashboard/page.tsx
+import { requireTenant } from '@/lib/tenant';
+import { tenantPosts, tenantUsers } from '@/lib/tenant-db';
+
+export default async function Dashboard() {
+  const tenant = await requireTenant();
+  const [posts, users] = await Promise.all([
+    tenantPosts(),
+    tenantUsers(),
+  ]);
+
+  return (
+    <main>
+      <h1>{tenant.name} Dashboard</h1>
+      <p>{posts.length} posts, {users.length} users</p>
+    </main>
+  );
+}
+
+// ========== 7. Server Actions — scope every mutation ==========
+'use server';
+import { requireTenant } from '@/lib/tenant';
+import { requireUser } from '@/lib/auth-guards';
+import { prisma } from '@/lib/db';
+
+export async function createPost(formData: FormData) {
+  const tenant = await requireTenant();
+  const user = await requireUser();
+
+  // Verify user belongs to this tenant
+  if (user.tenantId !== tenant.id) throw new Error('Forbidden');
+
+  return prisma.post.create({
+    data: {
+      title: String(formData.get('title')),
+      content: String(formData.get('content')),
+      tenantId: tenant.id,     // ALWAYS set
+      authorId: user.id,
+    },
+  });
+}
+
+// ========== 8. Custom domain registration ==========
+// app/settings/domain/actions.ts
+'use server';
+import { requireTenant } from '@/lib/tenant';
+import { prisma } from '@/lib/db';
+
+export async function addCustomDomain(domain: string) {
+  const tenant = await requireTenant();
+
+  // Add to Vercel
+  const res = await fetch(\`https://api.vercel.com/v10/projects/\${process.env.VERCEL_PROJECT_ID}/domains\`, {
+    method: 'POST',
+    headers: {
+      Authorization: \`Bearer \${process.env.VERCEL_TOKEN}\`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ name: domain }),
+  });
+
+  if (!res.ok) throw new Error('Vercel domain add failed');
+
+  await prisma.tenant.update({
+    where: { id: tenant.id },
+    data: { customDomain: domain },
+  });
+
+  // Also cache in Redis
+  await redis.set(\`domain:\${domain}\`, tenant.slug, { ex: 86400 });
+
+  // Return DNS instructions
+  return {
+    instructions: \`Point your DNS CNAME record for \${domain} to cname.vercel-dns.com\`,
+  };
+}
+
+// ========== 9. Per-tenant rate limiting ==========
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+
+const redis = Redis.fromEnv();
+const limit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(100, '1 m'),
+  prefix: 'rl:tenant',
+});
+
+export async function rateLimited(userId: string) {
+  const tenant = await requireTenant();
+  const { success, limit: max, remaining } = await limit.limit(\`\${tenant.id}:\${userId}\`);
+  return { success, max, remaining };
+}
+
+// ========== 10. Testing tenant isolation ==========
+// __tests__/tenant-isolation.test.ts
+test('tenant A cannot read tenant B data', async () => {
+  const tenantA = await prisma.tenant.create({ data: { slug: 'a', name: 'A', settings: {} } });
+  const tenantB = await prisma.tenant.create({ data: { slug: 'b', name: 'B', settings: {} } });
+
+  await prisma.post.create({ data: { title: 'Secret A', content: '', tenantId: tenantA.id } });
+  await prisma.post.create({ data: { title: 'Secret B', content: '', tenantId: tenantB.id } });
+
+  // Simulate tenant A request
+  mockHeaders({ 'x-tenant-slug': 'a' });
+
+  const posts = await tenantPosts();
+  expect(posts.every(p => p.tenantId === tenantA.id)).toBe(true);
+  expect(posts.some(p => p.title === 'Secret B')).toBe(false);
+});
+`,
+  },
+{
+    question: "How do you scale a Next.js app for high traffic (DB pool, caching, CDN, read replicas)?",
+    difficulty: 'Hard',
+    answer: `Scaling has layers — attack each:
+
+**1. CDN caching** (free throughput)
+- Static assets automatically on CDN via Next.js/Vercel.
+- ISR pages cached at CDN → millions of requests served without hitting your server.
+- Set \`Cache-Control: s-maxage=60, stale-while-revalidate=86400\` on Route Handlers that serve public data.
+
+**2. Database connection pooling**
+Serverless/edge → many short-lived functions → each creates a DB connection → pool exhaustion.
+
+**Fix** — use a pooler:
+- **PgBouncer** (Postgres) in transaction mode.
+- **Supabase/Neon/PlanetScale** have built-in connection pooling via HTTPS.
+- **Prisma Accelerate** — managed pooling + edge-cached queries.
+- Set \`?connection_limit=5\` per instance when behind a pooler.
+
+**3. Read replicas** — scale reads horizontally
+\`\`\`ts
+// Primary for writes, replica for reads
+const dbRead = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_READ_URL }}});
+const dbWrite = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_WRITE_URL }}});
+
+// In Server Components (reads)
+const posts = await dbRead.post.findMany();
+
+// In Server Actions (writes)
+await dbWrite.post.create({ data });
+\`\`\`
+Beware **replication lag** — right after writing, read might return old data. Read own writes from primary.
+
+**4. Caching layer** — Redis for hot data
+\`\`\`ts
+const cached = await redis.get(\`user:\${id}\`);
+if (cached) return JSON.parse(cached);
+
+const user = await prisma.user.findUnique({ where: { id }});
+await redis.set(\`user:\${id}\`, JSON.stringify(user), { ex: 300 });
+return user;
+\`\`\`
+
+Use \`unstable_cache\` with tags for query caching instead of manual Redis for simple cases.
+
+**5. Rate limiting + abuse protection**
+- Per IP + per user + per API key limits.
+- Cloudflare / Vercel Edge Config / Upstash.
+- Return 429 with \`Retry-After\`.
+
+**6. Background jobs**
+Don't send email in the request path. Push to queue (BullMQ, SQS, Trigger.dev, Inngest), worker processes.
+
+**7. Static what you can**
+Marketing pages, blog, docs → \`export const dynamic = 'force-static'\` or ISR. Only make pages dynamic if they must be.
+
+**8. Streaming + Suspense**
+Don't wait for the slowest query. Stream. See earlier.
+
+**9. Edge runtime for lightweight routes**
+Middleware, geo-based routing, feature flags → edge runtime gets you global low-latency.
+
+**10. Horizontal scaling**
+- Vercel: auto-scales.
+- Self-hosted: Node processes behind nginx with \`cluster\` or multiple containers.
+
+**11. Database indexing**
+Not a Next.js thing, but #1 slowdown reason. Index foreign keys, columns in WHERE/ORDER BY.
+
+**12. Monitoring**
+Measure before optimizing. P95 latency per route, error rate, DB query times. See earlier observability.
+
+**Scaling checklist in order**:
+1. Static generation / ISR for public pages.
+2. CDN caching of API responses where applicable.
+3. DB indexes on hot queries.
+4. Connection pooling.
+5. Redis for cross-request caching.
+6. Read replicas.
+7. Queue for background work.
+8. Multiple instances / auto-scale.
+9. Database sharding (last resort).
+
+**Pitfalls**:
+- Caching user-specific data globally → data leaks.
+- Not setting \`Cache-Control\` on public API → every request hits server.
+- Pool size too high for serverless → exhausted DB.
+- Long-running Server Actions → function timeout.`,
+    hinglish: `### Layers — har ek pe attack
+
+### 1. CDN caching (free throughput)
+
+- Static assets automatically CDN pe
+- ISR pages CDN cached → millions of req served without touching server
+- Public API responses:
+\\\`\\\`\\\`ts
+return new Response(json, {
+  headers: {
+    'Cache-Control': 's-maxage=60, stale-while-revalidate=86400',
+  },
+});
+\\\`\\\`\\\`
+
+### 2. DB connection pooling
+
+**Problem**: serverless me har function instance apna DB connection kholta → pool exhaust.
+
+**Solution**:
+- **PgBouncer** transaction mode (Postgres)
+- **Supabase/Neon/PlanetScale** built-in HTTPS pool
+- **Prisma Accelerate** — managed pool + edge cache
+
+\\\`\\\`\\\`env
+DATABASE_URL="postgres://user:pass@pooler.supabase.com:6543/db?pgbouncer=true&connection_limit=5"
+\\\`\\\`\\\`
+
+### 3. Read replicas — reads scale
+
+\\\`\\\`\\\`ts
+// lib/db.ts
+import { PrismaClient } from '@prisma/client';
+
+export const dbRead = new PrismaClient({
+  datasources: { db: { url: process.env.DATABASE_READ_URL } },
+});
+
+export const dbWrite = new PrismaClient({
+  datasources: { db: { url: process.env.DATABASE_URL } },
+});
+
+// Reads
+const posts = await dbRead.post.findMany();
+
+// Writes
+await dbWrite.post.create({ data });
+\\\`\\\`\\\`
+
+**Watch**: replication lag — write ke turant baad read primary se karo.
+
+### 4. Redis caching layer
+
+\\\`\\\`\\\`ts
+import { redis } from '@/lib/redis';
+
+export async function getUser(id: string) {
+  const cached = await redis.get(\`user:\${id}\`);
+  if (cached) return JSON.parse(cached);
+
+  const user = await prisma.user.findUnique({ where: { id } });
+  await redis.set(\`user:\${id}\`, JSON.stringify(user), { ex: 300 });
+  return user;
+}
+\\\`\\\`\\\`
+
+Simpler alternative: \`unstable_cache\` with tags.
+
+### 5. Rate limiting
+
+Per IP + per user:
+\\\`\\\`\\\`ts
+import { Ratelimit } from '@upstash/ratelimit';
+
+const ipLimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(100, '1 m'),
+});
+
+const { success } = await ipLimit.limit(ip);
+if (!success) return new Response('Too Many Requests', { status: 429 });
+\\\`\\\`\\\`
+
+### 6. Background jobs
+
+**Request path me email bhejna, image process karna NAHI.** Queue me push, worker process kare.
+
+\\\`\\\`\\\`ts
+// Request handler — fast response
+await queue.add('send-welcome-email', { userId: user.id });
+return redirect('/welcome');
+
+// Worker (separate process)
+queue.process('send-welcome-email', async (job) => {
+  await sendEmail(job.data.userId);
+});
+\\\`\\\`\\\`
+
+Tools: **BullMQ**, **Inngest**, **Trigger.dev**, **SQS**.
+
+### 7. Static what you can
+
+Marketing, blog, docs → \`force-static\` or ISR. Dynamic sirf jab zaroori ho.
+
+### 8. Streaming + Suspense
+
+Slowest query pura page block na kare. Pehle discuss kiya.
+
+### 9. Edge runtime — global low-latency
+
+Middleware, feature flags, geo routing:
+\\\`\\\`\\\`ts
+export const runtime = 'edge';
+\\\`\\\`\\\`
+
+### 10. Horizontal scale
+
+- Vercel: auto-scales
+- Self: nginx + multiple Node containers / \`cluster\` module
+
+### 11. DB indexing — #1 slowdown reason
+
+\\\`\\\`\\\`sql
+CREATE INDEX idx_posts_tenant_created ON posts(tenant_id, created_at DESC);
+CREATE INDEX idx_posts_slug ON posts(slug);
+CREATE INDEX idx_users_email ON users(email);
+\\\`\\\`\\\`
+
+Slow query log check karte raho.
+
+### 12. Monitoring — measure first
+
+P95 latency per route, error rate, DB query time. Pehle discuss kiya (observability).
+
+### Scaling order — ye priority
+
+1. **Static/ISR** public pages
+2. **CDN cache** on public APIs
+3. **DB indexes**
+4. **Connection pooling**
+5. **Redis** for hot data
+6. **Read replicas**
+7. **Queue** for bg work
+8. **Horizontal scale**
+9. **DB sharding** (last resort)
+
+### Mistakes
+
+- ❌ User-specific data globally cache — data leak
+- ❌ Public API cache header miss — every req server pe
+- ❌ Serverless me pool size huge — DB exhaust
+- ❌ Background work request path me — timeouts, slow
+- ❌ Scale karne se pehle profile nahi — wrong bottleneck fix
+- ❌ Replica se read immediately after write — stale data`,
+    example: `// ========== 1. Connection pooling setup ==========
+// For Supabase/Neon with PgBouncer
+// .env
+// DATABASE_URL="postgres://user:pass@pooler.supabase.com:6543/db?pgbouncer=true&connection_limit=5"
+// DIRECT_URL="postgres://user:pass@db.supabase.com:5432/db"   # for migrations
+
+// prisma/schema.prisma
+// datasource db {
+//   provider  = "postgresql"
+//   url       = env("DATABASE_URL")       // pooled
+//   directUrl = env("DIRECT_URL")          // for migrations/introspection
+// }
+
+// lib/db.ts
+import { PrismaClient } from '@prisma/client';
+
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
+
+export const prisma = globalForPrisma.prisma ?? new PrismaClient({
+  log: process.env.NODE_ENV === 'development' ? ['query', 'error'] : ['error'],
+});
+
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+
+// ========== 2. Read replicas ==========
+// lib/db-replica.ts
+import { PrismaClient } from '@prisma/client';
+
+const globalForDb = globalThis as unknown as {
+  dbRead?: PrismaClient;
+  dbWrite?: PrismaClient;
+};
+
+export const dbRead = globalForDb.dbRead ?? new PrismaClient({
+  datasources: {
+    db: { url: process.env.DATABASE_READ_URL ?? process.env.DATABASE_URL },
+  },
+});
+
+export const dbWrite = globalForDb.dbWrite ?? new PrismaClient({
+  datasources: {
+    db: { url: process.env.DATABASE_URL },
+  },
+});
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForDb.dbRead = dbRead;
+  globalForDb.dbWrite = dbWrite;
+}
+
+// Usage
+// Reads
+export async function getPosts() {
+  return dbRead.post.findMany({ take: 20 });
+}
+
+// Writes — and immediate re-reads
+export async function createPostAndReturn(data: any) {
+  const post = await dbWrite.post.create({ data });
+  // Read from WRITE for own-write consistency
+  return dbWrite.post.findUnique({ where: { id: post.id }, include: { author: true } });
+}
+
+// ========== 3. Redis caching layer ==========
+// lib/redis.ts
+import { Redis } from '@upstash/redis';
+export const redis = Redis.fromEnv();
+
+// lib/user-cache.ts
+export async function getCachedUser(id: string) {
+  const key = \`user:\${id}\`;
+  const cached = await redis.get<string>(key);
+  if (cached) return JSON.parse(cached);
+
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, name: true, avatar: true },
+  });
+
+  if (user) {
+    await redis.set(key, JSON.stringify(user), { ex: 300 });
+  }
+  return user;
+}
+
+export async function invalidateUser(id: string) {
+  await redis.del(\`user:\${id}\`);
+}
+
+// ========== 4. Public API with CDN caching ==========
+// app/api/products/route.ts
+import { NextResponse } from 'next/server';
+
+export const revalidate = 60;   // ISR
+
+export async function GET() {
+  const products = await prisma.product.findMany({
+    where: { active: true },
+    select: { id: true, name: true, price: true },
+  });
+
+  return NextResponse.json(products, {
+    headers: {
+      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=86400',
+    },
+  });
+}
+// Vercel CDN serves this to millions of requests without hitting your server
+// Rebuilds in background every 60 seconds
+
+// ========== 5. Rate limiting ==========
+// lib/rate-limit.ts
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+
+const redis = Redis.fromEnv();
+
+export const rateLimitIp = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(100, '1 m'),
+  prefix: 'rl:ip',
+});
+
+export const rateLimitUser = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(1000, '1 m'),
+  prefix: 'rl:user',
+});
+
+export const rateLimitApi = new Ratelimit({
+  redis,
+  limiter: Ratelimit.fixedWindow(10, '1 s'),
+  prefix: 'rl:api',
+});
+
+// middleware.ts
+import { NextRequest, NextResponse } from 'next/server';
+import { rateLimitIp } from '@/lib/rate-limit';
+
+export async function middleware(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for') ?? req.ip ?? '127.0.0.1';
+
+  if (req.nextUrl.pathname.startsWith('/api/')) {
+    const { success, remaining, limit, reset } = await rateLimitIp.limit(ip);
+    if (!success) {
+      return new NextResponse('Too Many Requests', {
+        status: 429,
+        headers: {
+          'X-RateLimit-Limit': String(limit),
+          'X-RateLimit-Remaining': String(remaining),
+          'X-RateLimit-Reset': String(reset),
+          'Retry-After': String(Math.ceil((reset - Date.now()) / 1000)),
+        },
+      });
+    }
+  }
+
+  return NextResponse.next();
+}
+
+// ========== 6. Background jobs with BullMQ ==========
+// lib/queue.ts
+import { Queue } from 'bullmq';
+import { redis } from '@/lib/redis';
+
+export const emailQueue = new Queue('emails', { connection: redis });
+export const imageProcessingQueue = new Queue('images', { connection: redis });
+
+// Request handler — fast
+// app/signup/actions.ts
+'use server';
+import { emailQueue } from '@/lib/queue';
+
+export async function signup(formData: FormData) {
+  const user = await createUser(formData);
+
+  // Push to queue instead of sending in request
+  await emailQueue.add('welcome', { userId: user.id });
+  await emailQueue.add('weekly-digest', { userId: user.id }, { delay: 7 * 24 * 60 * 60 * 1000 });
+
+  redirect('/dashboard');
+}
+
+// worker.ts (separate process — not in Next.js)
+import { Worker } from 'bullmq';
+import { redis } from './lib/redis';
+
+new Worker('emails', async (job) => {
+  if (job.name === 'welcome') {
+    await sendWelcomeEmail(job.data.userId);
+  }
+  if (job.name === 'weekly-digest') {
+    await sendWeeklyDigest(job.data.userId);
+  }
+}, { connection: redis, concurrency: 10 });
+
+// Or use managed queues
+// - Inngest (https://inngest.com)
+// - Trigger.dev (https://trigger.dev)
+// - AWS SQS + Lambda workers
+
+// ========== 7. Static vs dynamic — be deliberate ==========
+// Static blog post — rebuilds on webhook
+// app/blog/[slug]/page.tsx
+export const dynamicParams = true;
+export const revalidate = false;   // only rebuild on webhook
+
+export async function generateStaticParams() {
+  const slugs = await prisma.post.findMany({ select: { slug: true } });
+  return slugs.map(s => ({ slug: s.slug }));
+}
+
+// Dashboard — no caching
+// app/dashboard/page.tsx
+export const dynamic = 'force-dynamic';
+
+// ========== 8. Horizontal scaling (self-hosted) ==========
+// Dockerfile (standalone output)
+// EXPOSE 3000
+// CMD ["node", "server.js"]
+//
+// docker-compose.yml — scale horizontally
+// version: '3.8'
+// services:
+//   web:
+//     image: myapp
+//     deploy:
+//       replicas: 4
+//     environment:
+//       - DATABASE_URL=\${DATABASE_URL}
+//       - REDIS_URL=\${REDIS_URL}
+//
+// Or Kubernetes:
+// spec:
+//   replicas: 10
+//   strategy:
+//     rollingUpdate:
+//       maxSurge: 1
+//       maxUnavailable: 0
+
+// ========== 9. DB indexes (migrate on day 1) ==========
+// prisma/schema.prisma
+// model Post {
+//   id         String   @id @default(cuid())
+//   slug       String   @unique
+//   tenantId   String
+//   authorId   String
+//   published  Boolean  @default(false)
+//   createdAt  DateTime @default(now())
+//
+//   @@index([tenantId, published, createdAt(sort: Desc)])
+//   @@index([authorId])
+// }
+
+// ========== 10. Monitoring queries ==========
+// prisma log slow queries
+const prisma = new PrismaClient({
+  log: [
+    { emit: 'event', level: 'query' },
+    { emit: 'stdout', level: 'error' },
+  ],
+});
+
+prisma.$on('query', (e) => {
+  if (e.duration > 100) {   // > 100ms
+    console.warn('[slow query]', {
+      query: e.query.slice(0, 200),
+      duration: e.duration,
+      params: e.params,
+    });
+  }
+});
+
+// Or send to monitoring (Datadog, Grafana)
 `,
   },
   {
@@ -27166,5 +30653,4 @@ test('home page visual', async ({ page }) => {
 //           path: playwright-report/
 `,
   },
-
 ];
