@@ -1,6 +1,7 @@
 export const express = [
   {
     question: "What is Express.js",
+    difficulty: 'Easy',
     answer: `Express is a minimal, unopinionated web framework for Node.js. It provides a thin layer on top of Node's http module for routing, middleware and response helpers, without forcing a specific project structure.
 
 Three characteristics explain its popularity:
@@ -354,6 +355,7 @@ app.listen(3000, () => console.log('up'));`,
 
   {
     question: "Middleware and request pipeline",
+    difficulty: 'Medium',
     answer: `Middleware functions in Express have the signature (req, res, next). They can read or modify the request/response, end the response, or call next() to pass control to the next middleware in the chain.
 
 The order you register matters — Express runs them in the order of app.use / route declarations.
@@ -804,6 +806,7 @@ app.use((err, req, res, next) => {
 
   {
     question: "Routing and Router",
+    difficulty: 'Medium',
     answer: `Express supports HTTP method routing (app.get, app.post, app.put, app.delete, app.patch, app.all) plus parameterised paths.
 
 Route params are declared with : and read from req.params. Query strings come in req.query, body in req.body (after a body parser).
@@ -1268,6 +1271,7 @@ app.use('/api/users', users);
 
   {
     question: "Error handling in Express",
+    difficulty: 'Medium',
     answer: `Express has a specific pattern for errors. A middleware with four parameters (err, req, res, next) is treated as error-handling middleware. Register it last so it catches errors from all previous middlewares.
 
 Inside your handlers, pass errors to next():
@@ -1813,6 +1817,7 @@ app.use((err, req, res, next) => {
 
   {
     question: "CORS and preflight",
+    difficulty: 'Medium',
     answer: `CORS (Cross-Origin Resource Sharing) is a browser security feature. When a browser makes a request from one origin to a different origin (different scheme/host/port), it checks that the target server has explicitly allowed the request via CORS headers.
 
 For simple requests (GET/HEAD/POST with safe headers), the browser sends the request with an Origin header; the server responds with Access-Control-Allow-Origin.
@@ -2233,6 +2238,7 @@ app.use(cors({
 
   {
     question: "Authentication: session vs JWT",
+    difficulty: 'Medium',
     answer: `Two common patterns:
 
 Session-based authentication — the server stores user session data (in memory, Redis, DB) and sends a session id cookie to the client. On each request, the cookie identifies the session. Easy to invalidate (just delete the session), works naturally with CSRF protection and HttpOnly cookies.
@@ -2710,6 +2716,7 @@ Sentry for failed logins, suspicious patterns.
 
   {
     question: "Body parsing and file uploads",
+    difficulty: 'Medium',
     answer: `Express historically shipped without a built-in body parser; you needed the body-parser package. Since Express 4.16, built-in middleware exists:
 express.json() — parses application/json.
 express.urlencoded({ extended: true }) — form-encoded bodies.
@@ -3298,6 +3305,7 @@ app.post('/avatar', upload.single('file'), (req, res) => res.json({ path: req.fi
 
   {
     question: "Rate limiting and security headers",
+    difficulty: 'Hard',
     answer: `Two cheap, high-impact wins in Express.
 
 Rate limiting — use express-rate-limit or rate-limiter-flexible to cap how many requests a client (IP, user, token) can send per window. Especially important for login, signup, forgot-password and expensive search endpoints.
@@ -3844,6 +3852,7 @@ app.use('/login', rateLimit({ windowMs: 10 * 60 * 1000, max: 20 }));`,
 
   {
     question: "Logging and monitoring",
+    difficulty: 'Medium',
     answer: `Three layers:
 
 Request logging — morgan for human-readable dev logs; pino-http for high-performance structured JSON logs you ship to a central store (Datadog, ELK, Grafana Loki).
@@ -4428,6 +4437,7 @@ app.get('/health', (req, res) => res.json({ ok: true }));`,
 
   {
     question: "REST API design best practices",
+    difficulty: 'Medium',
     answer: `A few practical rules that go a long way:
 
 Use nouns for resources — /users, /orders — not verbs. HTTP methods already describe the verb (GET, POST, PUT, PATCH, DELETE).

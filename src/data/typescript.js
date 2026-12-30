@@ -1,6 +1,7 @@
 export const typescript = [
   {
     question: "What is TypeScript and why use it",
+    difficulty: 'Easy',
     answer: `TypeScript is a strongly typed superset of JavaScript that compiles down to plain JavaScript. It adds static type checking, interfaces, generics, enums and modern tooling on top of JS.
 
 The key benefit is catching bugs at compile time rather than at runtime. When you rename a field, miss an argument, or pass the wrong shape to a function, TypeScript flags it in the editor immediately — which reduces the "it worked in dev but crashed in prod" class of bugs.
@@ -108,6 +109,7 @@ greet('Anuruddh', 30);     // OK
 
   {
     question: "Basic types and type inference",
+    difficulty: 'Easy',
     answer: `TypeScript supports primitive types — string, number, boolean, null, undefined, symbol, bigint — plus arrays, tuples, objects, any, unknown, never and void.
 
 Type inference means you often don't have to annotate types. If you write const x = 1, TS infers x as number. If you return a string from a function, the return type is inferred.
@@ -298,6 +300,7 @@ function fail(msg: string): never { throw new Error(msg); }`,
 
   {
     question: "Interface vs Type",
+    difficulty: 'Easy',
     answer: `Both interface and type alias describe the shape of an object. They overlap a lot, with a few differences.
 
 Interfaces are primarily for object shapes. They can be re-opened (declaration merging) and extended with extends, which makes them a natural fit for public APIs and library definitions.
@@ -563,6 +566,7 @@ type Status = 'idle' | 'loading' | 'error';`,
 
   {
     question: "Union and intersection types",
+    difficulty: 'Medium',
     answer: `A union type allows a value to be one of several types. You write it with the pipe symbol — for example, string | number. Unions are everywhere: ids that can be strings or numbers, status enums, props that accept multiple shapes.
 
 To safely use a union value you narrow it — using typeof, instanceof, in, or a discriminant field. Once narrowed, TypeScript treats it as the specific type inside the branch.
@@ -807,6 +811,7 @@ type UserWithTime = User & Timestamps;`,
 
   {
     question: "Generics",
+    difficulty: 'Medium',
     answer: `Generics let you write reusable code that works with different types while keeping full type safety.
 
 Instead of saying "this function returns any", you parameterise it: a function that takes a value of type T returns something of type T. The caller supplies or infers T.
@@ -1055,6 +1060,7 @@ function getById<T extends { id: number }>(items: T[], id: number): T | undefine
 
   {
     question: "Utility types (Partial, Pick, Omit, Record, Required, Readonly)",
+    difficulty: 'Medium',
     answer: `TypeScript ships built-in utility types that transform existing types.
 
 Partial<T> makes all properties optional — useful for update DTOs.
@@ -1313,6 +1319,7 @@ type R = ReturnType<typeof get>;                       // User`,
 
   {
     question: "Enum vs union of string literals",
+    difficulty: 'Medium',
     answer: `Enums give you a named set of constants. TypeScript has both numeric and string enums. They compile to JS objects, which means they exist at runtime and take some bundle size.
 
 A union of string literals — for example type Status = 'idle' | 'loading' | 'error' — gives you the same compile-time safety without any runtime footprint, and works nicely with switch narrowing.
@@ -1572,6 +1579,7 @@ function handle(s: Status2) {
 
   {
     question: "Type guards and narrowing",
+    difficulty: 'Medium',
     answer: `Type guards narrow a broader type to a more specific one inside a block so TypeScript lets you access type-specific members safely.
 
 Built-in guards include typeof for primitives, instanceof for classes, in for property existence, and equality checks for literal unions. You can also write user-defined guards — a function that returns value is Thing tells TS "if this returns true, treat value as Thing inside the block".
@@ -1899,6 +1907,7 @@ function isString(v: unknown): v is string {
 
   {
     question: "any vs unknown vs never",
+    difficulty: 'Medium',
     answer: `any disables type checking for a value — it accepts anything and lets you do anything with it. It is the escape hatch, but overusing it defeats the purpose of TypeScript.
 
 unknown is the safe sibling of any. It accepts anything, but you cannot use it as a specific type without first narrowing it with a type check. This forces you to acknowledge "I don't know the type yet".
@@ -2181,6 +2190,7 @@ function handle(s: Shape) {
 
   {
     question: "keyof, typeof and indexed access types",
+    difficulty: 'Medium',
     answer: `keyof returns a union of all property keys of a type. typeof (in type position) extracts the TypeScript type of a value. Indexed access types — T[K] — let you look up the type of a property by its key.
 
 Together, these are the building blocks of many utility types. For example, Pick and Omit are built with keyof plus indexed access.
@@ -2475,6 +2485,7 @@ getProp(user, 'id');                       // number`,
 
   {
     question: "Mapped types and conditional types",
+    difficulty: 'Medium',
     answer: `Mapped types transform an existing type by iterating over its keys. Partial, Required and Readonly are themselves mapped types. You can also change keys, add modifiers like ? or readonly, or filter keys with as clauses.
 
 Conditional types let you decide a type based on another — T extends U ? X : Y. Combined with infer, they can extract parts of types. For example, ReturnType<F> is defined using infer R.
@@ -2751,6 +2762,7 @@ type SK = StringKeys<{ a: string; b: number; c: string }>; // 'a' | 'c'`,
 
   {
     question: "React with TypeScript: typing props and events",
+    difficulty: 'Medium',
     answer: `Component props are typed with an interface or type. For children, use React.ReactNode, and for event handlers use the specific React event types — React.MouseEvent<HTMLButtonElement>, React.ChangeEvent<HTMLInputElement>, etc.
 
 useState can be given an explicit type when the initial value is null or an empty array where inference would be too narrow. useRef is often typed with the DOM element — useRef<HTMLInputElement>(null).
@@ -3057,6 +3069,7 @@ function Btn({ title, onClick, children }: Props) {
 
   {
     question: "Discriminated unions and exhaustive checks",
+    difficulty: 'Medium',
     answer: `A discriminated union is a union of object types that share a common literal field — the discriminant. Narrowing on that field lets TypeScript treat each branch as a specific shape with its own properties.
 
 This pattern is perfect for modelling states — idle, loading, success, error — or operations with different payloads.
@@ -3370,6 +3383,7 @@ function render(s: State) {
 
   {
     question: "tsconfig essentials",
+    difficulty: 'Medium',
     answer: `tsconfig.json controls how TypeScript compiles your code. A few options matter most.
 
 target chooses the JS output — es2020 is a common sweet spot. module chooses the module format — esnext or commonjs.
@@ -3677,4 +3691,3717 @@ For large projects:
   "include": ["src"]
 }`,
   },
+  {
+    question: "The `satisfies` operator — type-check without widening",
+    difficulty: 'Medium',
+    answer: `The \`satisfies\` operator (TS 4.9+) checks that a value conforms to a type **without** replacing the inferred type with the asserted one. Compared to a type annotation (\`: Type\`) which widens the value's type, or \`as Type\` which forcibly reinterprets, \`satisfies\` validates shape + preserves the specific literal types inferred. Common use: config objects where you want key/value checking + still get narrow literal types for autocomplete and discriminated unions. Example: \`const route = { path: '/users', method: 'GET' } satisfies Route;\` keeps \`method\` as \`'GET'\` literal, not widened to \`string\`.`,
+    hinglish: `\\\`satisfies\\\` TypeScript 4.9 me aaya — modern TS code me must-know.
+
+**Problem — type annotation widens:**
+
+\\\`\\\`\\\`ts
+type Route = { path: string; method: 'GET' | 'POST' };
+
+const route: Route = {
+  path: '/users',
+  method: 'GET',
+};
+
+route.method;  // type: 'GET' | 'POST' (widened to union)
+\\\`\\\`\\\`
+
+Even though we wrote \\\`'GET'\\\`, type widens to the full union. Autocomplete on \\\`route.method\\\` shows both.
+
+**Problem — \\\`as\\\` loses safety:**
+
+\\\`\\\`\\\`ts
+const route = {
+  path: '/users',
+  method: 'GOT',  // typo, no error!
+} as Route;
+\\\`\\\`\\\`
+
+\\\`as\\\` tells TS "trust me, this is Route" — no shape check. Dangerous.
+
+**\\\`satisfies\\\` solution:**
+
+\\\`\\\`\\\`ts
+const route = {
+  path: '/users',
+  method: 'GET',
+} satisfies Route;
+
+route.method;  // type: 'GET' (literal preserved!)
+route.path;    // type: string
+
+// Shape still checked:
+const bad = {
+  path: '/users',
+  method: 'GOT',  // ← Error: not assignable to 'GET' | 'POST'
+} satisfies Route;
+\\\`\\\`\\\`
+
+Best of both: shape validated + literal types preserved.
+
+**Classic use — config object:**
+
+\\\`\\\`\\\`ts
+type Colors = Record<string, string | { light: string; dark: string }>;
+
+const colors = {
+  red: 'red',
+  green: 'green',
+  blue: { light: '#aaf', dark: '#008' },
+} satisfies Colors;
+
+colors.blue.light;  // works — TS knows this is an object
+colors.red;         // 'red' (literal string)
+\\\`\\\`\\\`
+
+Without \\\`satisfies\\\`, \\\`colors.blue\\\` would be \\\`string | { light, dark }\\\` — need narrowing every time.
+
+**Discriminated unions:**
+
+\\\`\\\`\\\`ts
+type Action =
+  | { type: 'ADD'; payload: number }
+  | { type: 'REMOVE'; id: string };
+
+const addAction = {
+  type: 'ADD',
+  payload: 10,
+} satisfies Action;
+
+// addAction.type is 'ADD', so TS knows payload exists
+addAction.payload.toFixed(2);  // ok
+\\\`\\\`\\\`
+
+**Route table pattern:**
+
+\\\`\\\`\\\`ts
+type Handler<P = any> = (params: P) => Promise<unknown>;
+
+const routes = {
+  '/users': (p: { id: string }) => fetchUser(p.id),
+  '/orders': (p: { userId: string }) => fetchOrders(p.userId),
+  '/health': () => Promise.resolve({ ok: true }),
+} satisfies Record<string, Handler>;
+
+routes['/users']  // signature: (p: { id: string }) => ...
+routes['/orders'] // signature: (p: { userId: string }) => ...
+\\\`\\\`\\\`
+
+Each route's handler preserves its specific param type!
+
+**When to use:**
+
+| Need | Use |
+|------|-----|
+| Validate shape + widen to type | \\\`: Type\\\` annotation |
+| Validate shape + keep literals | \\\`satisfies Type\\\` |
+| Force reinterpretation (last resort) | \\\`as Type\\\` |
+
+**Patterns:**
+
+**1. Readonly config:**
+\\\`\\\`\\\`ts
+const config = {
+  env: 'production',
+  retries: 3,
+  endpoints: {
+    users: '/api/users',
+    orders: '/api/orders',
+  },
+} as const satisfies AppConfig;
+\\\`\\\`\\\`
+
+Combined \\\`as const\\\` (deep readonly + literal) + \\\`satisfies\\\` (validation).
+
+**2. Enum alternative:**
+\\\`\\\`\\\`ts
+const Role = {
+  ADMIN: 'admin',
+  USER: 'user',
+  GUEST: 'guest',
+} as const satisfies Record<string, string>;
+
+type RoleKey = keyof typeof Role;  // 'ADMIN' | 'USER' | 'GUEST'
+type RoleValue = (typeof Role)[RoleKey];  // 'admin' | 'user' | 'guest'
+\\\`\\\`\\\`
+
+Safer than enum, zero runtime overhead.
+
+**3. Type-safe switch mapping:**
+\\\`\\\`\\\`ts
+const statusHandlers = {
+  loading: () => <Spinner />,
+  success: (data: User) => <UserCard user={data} />,
+  error: (msg: string) => <Error message={msg} />,
+} satisfies Record<Status, (arg?: any) => JSX.Element>;
+\\\`\\\`\\\`
+
+**Pre-TS 4.9 workarounds:**
+
+Helper function:
+\\\`\\\`\\\`ts
+function satisfies<T>(value: T): T { return value; }
+// Usage (before 4.9):
+const route = satisfies<Route>({ path: '/users', method: 'GET' });
+// But this widens too — not perfect substitute
+\\\`\\\`\\\`
+
+Generic constraint trick:
+\\\`\\\`\\\`ts
+const create = <T extends Route>(x: T): T => x;
+const route = create({ path: '/users', method: 'GET' });
+// route.method: 'GET' preserved
+\\\`\\\`\\\`
+
+Native \\\`satisfies\\\` cleaner.
+
+**Common mistakes:**
+
+**1. Using as when satisfies fits:**
+\\\`\\\`\\\`ts
+// Bad — no shape check
+const data = { x: 1, y: 'oops' } as Point;  // Point = { x: number; y: number }
+
+// Good
+const data = { x: 1, y: 2 } satisfies Point;
+\\\`\\\`\\\`
+
+**2. Thinking satisfies replaces annotation:**
+Annotation widens → if you WANT widening (e.g., for reassignment later), keep \\\`: Type\\\`. \\\`satisfies\\\` for when you want to keep narrow.
+
+**Interview answer:**
+"\\\`satisfies\\\` operator TS 4.9+ me — value ki shape type-check kare without widening. Problem: \\\`: Type\\\` annotation value ko union type pe widen karta hai (\\\`method\\\` stays \\\`'GET' | 'POST'\\\` instead of literal \\\`'GET'\\\`). \\\`as Type\\\` dangerous — no shape check, typo chalti hai. \\\`satisfies\\\` dono best: shape validated (typo catches) + literal types preserved (autocomplete, discriminated unions kaam karte). Classic uses: config objects (\\\`colors.blue.light\\\` directly access without narrowing), route tables (each handler param type preserve), \\\`as const satisfies\\\` combined for deep-readonly validated config, enum alternative without runtime overhead. \\\`satisfies\\\` annotation ko replace nahi karta — reassignable variable chahiye to annotation use karo, narrow literal preserve chahiye to \\\`satisfies\\\`."`,
+    example: `// TS 4.9+ satisfies examples
+
+// 1. Config with preserved literals
+type RouteDef = { path: string; method: 'GET' | 'POST' | 'DELETE' };
+
+const userRoutes = {
+  list:   { path: '/users',    method: 'GET' },
+  create: { path: '/users',    method: 'POST' },
+  remove: { path: '/users/:id', method: 'DELETE' },
+} satisfies Record<string, RouteDef>;
+
+userRoutes.list.method;  // type: 'GET' (literal)
+userRoutes.create.method;  // type: 'POST'
+
+// 2. Combined with as const
+const appConfig = {
+  apiUrl: 'https://api.example.com',
+  retries: 3,
+  features: ['dark-mode', 'beta-feed'],
+} as const satisfies {
+  apiUrl: string;
+  retries: number;
+  features: readonly string[];
+};
+
+appConfig.features[0];  // type: 'dark-mode' (literal, not string)
+
+// 3. Discriminated union — preserved variants
+type FormField =
+  | { kind: 'text'; maxLength: number }
+  | { kind: 'number'; min: number; max: number };
+
+const nameField = {
+  kind: 'text',
+  maxLength: 50,
+} satisfies FormField;
+nameField.maxLength.toFixed();  // ok — TS knows it's text variant
+
+// 4. Enum replacement
+const Status = {
+  PENDING: 'pending',
+  COMPLETE: 'complete',
+  FAILED: 'failed',
+} as const satisfies Record<string, string>;
+
+type StatusKey = keyof typeof Status;           // 'PENDING' | 'COMPLETE' | 'FAILED'
+type StatusValue = (typeof Status)[StatusKey];  // 'pending' | 'complete' | 'failed'
+
+function handleStatus(s: StatusValue) { /* ... */ }
+handleStatus(Status.PENDING);  // ok
+
+// 5. API route handlers — param types preserved per route
+type Handler<P> = (params: P) => Promise<unknown>;
+
+const handlers = {
+  getUser: (p: { userId: string }) => fetch(\`/users/\${p.userId}\`),
+  listOrders: (p: { userId: string; page: number }) => fetch(\`/orders?u=\${p.userId}\`),
+  health: () => Promise.resolve({ ok: true }),
+} satisfies Record<string, Handler<any>>;
+
+// Each handler preserves its specific param shape
+handlers.listOrders({ userId: 'u1', page: 2 });  // ok
+handlers.listOrders({ userId: 'u1' });  // Error: page missing`,
+  },
+  {
+    question: "Branded (nominal) types — prevent mixing unlabeled strings/numbers",
+    difficulty: 'Hard',
+    answer: `TypeScript is **structural**: any string is assignable to any other string type alias. This means \`UserId\` (= \`string\`) and \`OrderId\` (= \`string\`) are interchangeable — a bug source. **Branded types** simulate nominal typing by intersecting a primitive with a unique marker, making IDs incompatible even if both underlie strings. Pattern: \`type UserId = string & { readonly __brand: 'UserId' };\` + a constructor function that returns the branded type. Values pass through the constructor (which may validate), and the brand prevents accidental cross-use. Zero runtime cost — brands exist only in types.`,
+    hinglish: `TypeScript structural typing default — same shape = compatible, naam matter nahi. Problem: domain-specific IDs mix ho jaate hain.
+
+**Problem — unlabeled primitives interchange:**
+
+\\\`\\\`\\\`ts
+type UserId = string;
+type OrderId = string;
+
+function deleteUser(id: UserId) { /* ... */ }
+
+const orderId: OrderId = 'O-123';
+deleteUser(orderId);  // ✗ COMPILES but semantically wrong!
+\\\`\\\`\\\`
+
+Both are \\\`string\\\` — TS allows the swap. Silent bug.
+
+**Branded types pattern:**
+
+\\\`\\\`\\\`ts
+type UserId = string & { readonly __brand: 'UserId' };
+type OrderId = string & { readonly __brand: 'OrderId' };
+
+// Constructors — only way to create branded values
+function userId(s: string): UserId {
+  if (!s.startsWith('U-')) throw new Error('invalid user id');
+  return s as UserId;
+}
+
+function orderId(s: string): OrderId {
+  if (!s.startsWith('O-')) throw new Error('invalid order id');
+  return s as OrderId;
+}
+
+function deleteUser(id: UserId) { /* ... */ }
+
+const u = userId('U-42');
+const o = orderId('O-123');
+
+deleteUser(u);  // ok
+deleteUser(o);  // ✓ Error: OrderId not assignable to UserId
+deleteUser('U-42');  // ✓ Error: string not assignable to UserId
+\\\`\\\`\\\`
+
+The \\\`__brand\\\` field never exists at runtime (just a type marker). But in types, \\\`string & { __brand: 'UserId' }\\\` ≠ \\\`string & { __brand: 'OrderId' }\\\`.
+
+**Why it works:**
+
+Intersection \\\`string & { __brand: 'X' }\\\` means "a string that also has this marker." Since no plain string actually has that marker field, only values that pass through the constructor (which asserts \\\`as UserId\\\`) can be used.
+
+**Reusable Brand utility:**
+
+\\\`\\\`\\\`ts
+type Brand<T, B> = T & { readonly __brand: B };
+
+type UserId = Brand<string, 'UserId'>;
+type OrderId = Brand<string, 'OrderId'>;
+type Email = Brand<string, 'Email'>;
+type PositiveNumber = Brand<number, 'PositiveNumber'>;
+
+function email(s: string): Email {
+  if (!/^[^@]+@[^@]+$/.test(s)) throw new Error('invalid email');
+  return s as Email;
+}
+
+function positiveNumber(n: number): PositiveNumber {
+  if (n <= 0) throw new Error('must be positive');
+  return n as PositiveNumber;
+}
+\\\`\\\`\\\`
+
+Function argument \\\`Email\\\` guarantees it was validated:
+\\\`\\\`\\\`ts
+function sendEmail(to: Email, body: string) { /* no re-validation needed */ }
+\\\`\\\`\\\`
+
+**Benefits:**
+
+1. **Compile-time safety:**
+Mixing \\\`UserId\\\` + \\\`OrderId\\\` caught at build.
+
+2. **Invariants encoded:**
+\\\`PositiveNumber\\\` guarantees > 0 — downstream code can trust.
+
+3. **Self-documenting:**
+Function signature says exactly what kind of string.
+
+4. **Zero runtime cost:**
+\\\`__brand\\\` field never allocated; types erased.
+
+**Alternative branding techniques:**
+
+**Unique symbol:**
+\\\`\\\`\\\`ts
+declare const USER_ID_BRAND: unique symbol;
+type UserId = string & { [USER_ID_BRAND]: true };
+\\\`\\\`\\\`
+
+More rigorous (symbols can't be forged). Verbose.
+
+**Opaque type helper (fp-ts, io-ts, zod have these):**
+\\\`\\\`\\\`ts
+type Opaque<T, N extends string> = T & { readonly _tag: N };
+type UserId = Opaque<string, 'UserId'>;
+\\\`\\\`\\\`
+
+**Zod + brand:**
+\\\`\\\`\\\`ts
+import { z } from 'zod';
+const UserIdSchema = z.string().brand<'UserId'>();
+type UserId = z.infer<typeof UserIdSchema>;
+
+const id = UserIdSchema.parse('U-42');  // validates + brands
+\\\`\\\`\\\`
+
+Combines validation + branding.
+
+**Real examples:**
+
+**1. Currency (avoid mixing USD/INR):**
+\\\`\\\`\\\`ts
+type USD = Brand<number, 'USD'>;
+type INR = Brand<number, 'INR'>;
+
+function toINR(usd: USD, rate: number): INR {
+  return (usd * rate) as INR;
+}
+
+const price = 100 as USD;
+toINR(price, 83);  // ok
+toINR(100, 83);    // Error — unbranded number
+\\\`\\\`\\\`
+
+**2. Validated inputs:**
+\\\`\\\`\\\`ts
+type EmailAddress = Brand<string, 'EmailAddress'>;
+type URL = Brand<string, 'URL'>;
+type IsoDate = Brand<string, 'IsoDate'>;
+
+function sendTo(email: EmailAddress) { /* trusted */ }
+\\\`\\\`\\\`
+
+**3. Sanitized HTML:**
+\\\`\\\`\\\`ts
+type SafeHtml = Brand<string, 'SafeHtml'>;
+function escape(s: string): SafeHtml { return escapeHtml(s) as SafeHtml; }
+
+function render(html: SafeHtml) { /* XSS safe */ }
+render('<script>' as SafeHtml);  // Can only bypass via explicit cast
+\\\`\\\`\\\`
+
+**Downsides:**
+
+1. **Mild syntax overhead:**
+Brand types + constructors everywhere.
+
+2. **Serialization:**
+JSON.parse returns unbranded strings — need to re-brand.
+
+3. **Legacy code:**
+Plain strings everywhere — migrating slow.
+
+4. **DB layer:**
+Query results need re-branding at boundary.
+
+**Pattern — domain boundary:**
+
+Brand at input validation:
+\\\`\\\`\\\`ts
+// API layer
+app.post('/users/:id', (req, res) => {
+  const id = userId(req.params.id);  // validate + brand once
+  // from here on, TS enforces correct use
+  deleteUser(id);
+});
+\\\`\\\`\\\`
+
+Brand at DB boundary:
+\\\`\\\`\\\`ts
+async function findUser(id: UserId): Promise<User> {
+  const row = await db.query('SELECT * FROM users WHERE id = $1', [id]);
+  return { id: row.id as UserId, name: row.name, ... };
+}
+\\\`\\\`\\\`
+
+**Interview answer:**
+"Branded types TypeScript me nominal typing simulate — structural default problem avoid. Problem: \\\`type UserId = string\\\` + \\\`type OrderId = string\\\` interchangeable (dono string hain), bug source. Solution: intersection with unique marker — \\\`type UserId = string & { readonly __brand: 'UserId' }\\\`. Constructor function validate + assert \\\`as UserId\\\`. Zero runtime cost (\\\`__brand\\\` type-only). Reusable \\\`type Brand<T, B> = T & { readonly __brand: B }\\\`. Uses: domain IDs (UserId vs OrderId), validated inputs (Email, URL, IsoDate), currency (USD vs INR), sanitized strings (SafeHtml for XSS). Zod + brand validation + branding combined (\\\`z.string().brand<'UserId'>()\\\`). Brand at domain boundary — API input validation ya DB query result — downstream type-safe. Downsides: mild syntax, JSON.parse returns unbranded (re-brand), DB layer boundary rebrand needed. Overall worth for domain-sensitive IDs."`,
+    example: `// Branded types in practice
+type Brand<T, B> = T & { readonly __brand: B };
+
+type UserId = Brand<string, 'UserId'>;
+type OrderId = Brand<string, 'OrderId'>;
+type Email = Brand<string, 'Email'>;
+type Cents = Brand<number, 'Cents'>;
+type Rupees = Brand<number, 'Rupees'>;
+
+// Smart constructors with validation
+function userId(s: string): UserId {
+  if (!/^U-[0-9]{4,}$/.test(s)) throw new Error('invalid user id');
+  return s as UserId;
+}
+
+function email(s: string): Email {
+  if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(s)) throw new Error('invalid email');
+  return s.toLowerCase() as Email;
+}
+
+function cents(n: number): Cents {
+  if (!Number.isInteger(n) || n < 0) throw new Error('cents must be non-negative integer');
+  return n as Cents;
+}
+
+function rupeesToCents(r: Rupees): Cents {
+  return Math.round(r * 100) as Cents;
+}
+
+// Repository boundary — rebrand on read
+type UserRow = { id: string; email: string; createdAt: string };
+type User = { id: UserId; email: Email; createdAt: Date };
+
+async function findUser(id: UserId): Promise<User | null> {
+  const row = await db.queryOne<UserRow>('SELECT * FROM users WHERE id = $1', [id]);
+  if (!row) return null;
+  return {
+    id: userId(row.id),
+    email: email(row.email),
+    createdAt: new Date(row.createdAt),
+  };
+}
+
+// API — brand at input
+function deleteUser(id: UserId): Promise<void> {
+  return db.query('DELETE FROM users WHERE id = $1', [id]);
+}
+
+app.post('/users/:id/delete', async (req, res) => {
+  try {
+    const id = userId(req.params.id);
+    await deleteUser(id);
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(400).json({ error: (e as Error).message });
+  }
+});
+
+// Attempting to mix at compile time:
+const oid = 'O-42' as OrderId;
+// deleteUser(oid);  // ✗ Error: OrderId not assignable to UserId
+// deleteUser('U-42');  // ✗ Error: string not assignable to UserId`,
+  },
+  {
+    question: "Catch block typing (unknown error), Result-type pattern for API errors",
+    difficulty: 'Medium',
+    answer: `In modern TS (\`useUnknownInCatchVariables: true\` under strict), caught errors are \`unknown\` — you can't assume \`.message\` or \`.stack\`. Safe handling: narrow with \`instanceof Error\` or custom error classes, convert via \`String(e)\` as a fallback. For API responses, model success/failure explicitly with a **Result discriminated union** — \`{ ok: true; data } | { ok: false; error }\` — forcing callers to check \`ok\` before accessing \`data\` or \`error\`. This eliminates \`try/catch\` for expected failures (validation errors, business rule violations) while \`throw\` stays for truly exceptional/programming errors.`,
+    hinglish: `Error handling TS me subtle — caught errors are \\\`unknown\\\` default, aur business errors ke liye exceptions overkill.
+
+**Catch block — unknown error:**
+
+Modern TS (strict / \\\`useUnknownInCatchVariables\\\`) me:
+
+\\\`\\\`\\\`ts
+try {
+  someOperation();
+} catch (e) {
+  // e is unknown — can't access .message directly
+  console.log(e.message);  // ✗ Error: 'e' is of type 'unknown'
+}
+\\\`\\\`\\\`
+
+Reason: anyone can \\\`throw\\\` anything (\\\`throw 'string'\\\`, \\\`throw 42\\\`, \\\`throw { custom: true }\\\`).
+
+**Safe handling:**
+
+\\\`\\\`\\\`ts
+try {
+  someOperation();
+} catch (e) {
+  if (e instanceof Error) {
+    console.log(e.message, e.stack);
+  } else if (typeof e === 'string') {
+    console.log(e);
+  } else {
+    console.log('Unknown error:', String(e));
+  }
+}
+\\\`\\\`\\\`
+
+**Helper pattern:**
+
+\\\`\\\`\\\`ts
+function getErrorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  if (typeof e === 'string') return e;
+  try { return JSON.stringify(e); }
+  catch { return String(e); }
+}
+
+try { ... } catch (e) {
+  logger.error(getErrorMessage(e));
+}
+\\\`\\\`\\\`
+
+**Custom error classes:**
+
+\\\`\\\`\\\`ts
+class ValidationError extends Error {
+  constructor(message: string, public field: string) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+class NotFoundError extends Error {
+  constructor(public resourceType: string, public id: string) {
+    super(\\\`\\\${resourceType} \\\${id} not found\\\`);
+    this.name = 'NotFoundError';
+  }
+}
+
+try {
+  await updateUser(id, data);
+} catch (e) {
+  if (e instanceof ValidationError) {
+    return res.status(400).json({ error: e.message, field: e.field });
+  }
+  if (e instanceof NotFoundError) {
+    return res.status(404).json({ error: e.message });
+  }
+  logger.error(getErrorMessage(e));
+  return res.status(500).json({ error: 'internal' });
+}
+\\\`\\\`\\\`
+
+Custom error subclasses + \\\`instanceof\\\` → type-safe narrowing.
+
+**Why exceptions aren't always right:**
+
+Exceptions break control flow:
+- Caller may forget to catch.
+- Stack traces expensive.
+- Can't distinguish "expected" business errors from "programming bug".
+- Chained ops: one throws → whole try{} bails, hard to recover partially.
+
+For expected failures (validation, parsing, business rules), **Result type** better.
+
+**Result discriminated union:**
+
+\\\`\\\`\\\`ts
+type Result<T, E = string> =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+function parseJson<T>(input: string): Result<T> {
+  try {
+    const value = JSON.parse(input) as T;
+    return { ok: true, value };
+  } catch (e) {
+    return { ok: false, error: getErrorMessage(e) };
+  }
+}
+
+const result = parseJson<User>('{"name":"R"}');
+if (result.ok) {
+  result.value.name;  // narrowed to User
+} else {
+  console.log(result.error);  // narrowed to string
+}
+\\\`\\\`\\\`
+
+Caller **must** check \\\`ok\\\` — TS narrows safely.
+
+**API response pattern:**
+
+\\\`\\\`\\\`ts
+type ApiResponse<T> =
+  | { status: 'success'; data: T }
+  | { status: 'error'; error: { code: string; message: string } }
+  | { status: 'loading' };
+
+async function fetchUser(id: string): Promise<ApiResponse<User>> {
+  try {
+    const res = await fetch(\\\`/api/users/\\\${id}\\\`);
+    if (!res.ok) {
+      return { status: 'error', error: { code: 'HTTP_' + res.status, message: res.statusText } };
+    }
+    const data = await res.json();
+    return { status: 'success', data };
+  } catch (e) {
+    return { status: 'error', error: { code: 'NETWORK', message: getErrorMessage(e) } };
+  }
+}
+
+// Usage:
+const r = await fetchUser('u1');
+switch (r.status) {
+  case 'success':
+    return r.data;
+  case 'error':
+    showError(r.error.message);
+    break;
+}
+\\\`\\\`\\\`
+
+**Combining with rich error types:**
+
+\\\`\\\`\\\`ts
+type UserError =
+  | { kind: 'not_found'; id: string }
+  | { kind: 'invalid_email'; email: string }
+  | { kind: 'duplicate_email'; email: string }
+  | { kind: 'db_error'; detail: string };
+
+async function createUser(input: unknown): Promise<Result<User, UserError>> {
+  const parsed = parseInput(input);
+  if (!parsed.ok) return { ok: false, error: { kind: 'invalid_email', email: parsed.email } };
+
+  const existing = await db.findByEmail(parsed.email);
+  if (existing) return { ok: false, error: { kind: 'duplicate_email', email: parsed.email } };
+
+  try {
+    const user = await db.createUser(parsed);
+    return { ok: true, value: user };
+  } catch (e) {
+    return { ok: false, error: { kind: 'db_error', detail: getErrorMessage(e) } };
+  }
+}
+
+// Caller handles each case explicitly:
+const result = await createUser(input);
+if (result.ok) {
+  res.status(201).json(result.value);
+} else {
+  switch (result.error.kind) {
+    case 'invalid_email': return res.status(400).json({ error: 'bad email' });
+    case 'duplicate_email': return res.status(409).json({ error: 'email taken' });
+    case 'not_found': return res.status(404).json({ error: 'not found' });
+    case 'db_error': return res.status(500).json({ error: 'server error' });
+  }
+}
+\\\`\\\`\\\`
+
+TS exhaustiveness checks ensure all cases handled.
+
+**When to use what:**
+
+| Situation | Pattern |
+|-----------|---------|
+| Programmer error, truly exceptional | \\\`throw\\\` |
+| Expected business/validation error | Result type |
+| Async with recoverable failures | Result/ApiResponse |
+| Parsing untrusted input | Result + schema (Zod) |
+
+**With Zod for parsing:**
+
+\\\`\\\`\\\`ts
+const UserSchema = z.object({ id: z.string(), name: z.string(), email: z.string().email() });
+
+function parseUser(input: unknown): Result<z.infer<typeof UserSchema>> {
+  const parsed = UserSchema.safeParse(input);
+  if (parsed.success) return { ok: true, value: parsed.data };
+  return { ok: false, error: parsed.error.message };
+}
+\\\`\\\`\\\`
+
+Zod's \\\`safeParse\\\` returns a Result already.
+
+**neverthrow library:**
+
+For heavy use, \\\`neverthrow\\\` npm package provides Result monad with \\\`.map\\\`, \\\`.andThen\\\`, \\\`.unwrap\\\` chaining.
+
+**Interview answer:**
+"TS strict mode me caught errors \\\`unknown\\\` (anyone can throw anything — string, number, object), \\\`.message\\\` direct access error. Narrow: \\\`instanceof Error\\\`, custom error classes (ValidationError extends Error) + instanceof check for typed handling. Helper \\\`getErrorMessage(e: unknown): string\\\` reusable. For expected business errors exceptions overkill — Result discriminated union: \\\`{ ok: true; value } | { ok: false; error }\\\`. Caller must check \\\`ok\\\` first, TS narrows safely, exhaustiveness check ensures all cases handled. API response pattern: \\\`{ status: 'success' | 'error' | 'loading' }\\\` discriminator. Rich error type union (not_found, invalid_email, duplicate_email, db_error) switch over kind each case. When to throw vs Result: throw for programmer errors / truly exceptional, Result for expected failures (validation, parsing, business rules). Zod safeParse returns Result built-in; neverthrow npm for heavy functional Result monad with .map/.andThen chaining."`,
+    example: `// Full pattern — safe catch + Result
+class ValidationError extends Error {
+  constructor(message: string, public field: string) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+function getErrorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  if (typeof e === 'string') return e;
+  return 'Unknown error';
+}
+
+type Result<T, E = string> =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+// Parse + validate combines Result + custom errors
+function parsePositiveInt(input: string): Result<number, string> {
+  const n = Number(input);
+  if (!Number.isInteger(n)) return { ok: false, error: 'not an integer' };
+  if (n <= 0) return { ok: false, error: 'must be positive' };
+  return { ok: true, value: n };
+}
+
+// Chain operations
+async function createOrder(input: {
+  productId: string;
+  quantity: string;
+}): Promise<Result<Order, { kind: string; detail: string }>> {
+  const qty = parsePositiveInt(input.quantity);
+  if (!qty.ok) return { ok: false, error: { kind: 'bad_quantity', detail: qty.error } };
+
+  try {
+    const product = await db.findProduct(input.productId);
+    if (!product) return { ok: false, error: { kind: 'not_found', detail: input.productId } };
+    if (product.stock < qty.value) return { ok: false, error: { kind: 'oversold', detail: \`stock=\${product.stock}\` } };
+    const order = await db.createOrder({ productId: product.id, quantity: qty.value });
+    return { ok: true, value: order };
+  } catch (e) {
+    return { ok: false, error: { kind: 'db_error', detail: getErrorMessage(e) } };
+  }
+}
+
+// Caller — exhaustive
+app.post('/orders', async (req, res) => {
+  const result = await createOrder(req.body);
+  if (result.ok) {
+    return res.status(201).json(result.value);
+  }
+  switch (result.error.kind) {
+    case 'bad_quantity':
+      return res.status(400).json({ error: result.error.detail });
+    case 'not_found':
+      return res.status(404).json({ error: 'product not found' });
+    case 'oversold':
+      return res.status(409).json({ error: 'out of stock' });
+    case 'db_error':
+      logger.error(result.error.detail);
+      return res.status(500).json({ error: 'server error' });
+  }
+  // Exhaustiveness — if new error kind added, TS errors here
+  const _exhaustive: never = result.error;
+});`,
+  },
+  {
+    question: "Non-null assertion (!), optional chaining (?.), nullish coalescing (??)",
+    difficulty: 'Easy',
+    answer: `**Optional chaining** \`obj?.prop\` safely accesses nested values — short-circuits to \`undefined\` if any link is null/undefined. **Nullish coalescing** \`x ?? fallback\` uses fallback only when x is null/undefined (unlike \`||\` which also triggers on 0, '', false). **Non-null assertion** \`value!\` tells TS "this is not null/undefined" — compile-time only, no runtime check — **risky**, use as last resort. Common safe patterns: \`user?.address?.city ?? 'Unknown'\`, \`count ?? 0\`. Avoid \`!\` where narrowing works; it crashes at runtime when wrong. For objects guaranteed non-null (DOM elements queried by selector), still safer to narrow with an early return.`,
+    hinglish: `TS me null/undefined handle karne ke modern operators — safe patterns + common mistakes.
+
+**Optional chaining (?.):**
+
+Safe access without crashes:
+\\\`\\\`\\\`ts
+const user: { name?: string; address?: { city?: string } } = {};
+
+// Without ?.
+if (user.address && user.address.city) {
+  console.log(user.address.city.toUpperCase());
+}
+
+// With ?.
+console.log(user.address?.city?.toUpperCase());
+\\\`\\\`\\\`
+
+Any link null/undefined → whole expression \\\`undefined\\\`. No crash.
+
+Works with:
+\\\`\\\`\\\`ts
+user?.address        // property
+users?.[0]           // index
+user?.greet?.()      // method call
+\\\`\\\`\\\`
+
+Null-safe chaining without nested conditionals.
+
+**Nullish coalescing (??):**
+
+Fallback only for null/undefined:
+\\\`\\\`\\\`ts
+const value: number | null | undefined = 0;
+
+value || 10;   // 10  ← wrong! 0 is valid
+value ?? 10;   // 0   ← correct
+\\\`\\\`\\\`
+
+\\\`||\\\` triggers on falsy: \\\`0, '', false, null, undefined, NaN\\\`.
+\\\`??\\\` triggers only on \\\`null, undefined\\\`.
+
+Use \\\`??\\\` when 0, '', false are valid values:
+
+\\\`\\\`\\\`ts
+const page = req.query.page ?? 1;        // page 0 shouldn't fall back to 1 if 0 valid
+const enabled = settings.enabled ?? true; // false valid
+const name = user.name ?? 'Anonymous';   // empty string invalid → '' triggers ?? no, only null/undefined
+\\\`\\\`\\\`
+
+Wait — empty string:
+\\\`\\\`\\\`ts
+const name: string = '';
+name ?? 'default';  // '' (not default, because '' is not null/undefined)
+name || 'default';  // 'default' (empty string is falsy)
+\\\`\\\`\\\`
+
+Depends on whether empty string should trigger fallback.
+
+**Combining ?. and ??:**
+
+\\\`\\\`\\\`ts
+const city = user?.address?.city ?? 'Unknown';
+const retries = config?.retries ?? 3;
+\\\`\\\`\\\`
+
+Very common pattern.
+
+**Non-null assertion (!) — compile-time only:**
+
+\\\`\\\`\\\`ts
+function findUser(id: string): User | undefined { ... }
+
+const user = findUser('u1');
+user.name;  // ✗ Error: user may be undefined
+user!.name;  // ok at compile time — but may crash at runtime!
+\\\`\\\`\\\`
+
+\\\`!\\\` says "trust me." No runtime check. If \\\`user\\\` actually undefined → crash.
+
+**When \\\`!\\\` is tolerable:**
+
+1. **DOM query where you control markup:**
+\\\`\\\`\\\`ts
+const root = document.getElementById('root')!;  // you know root exists
+\\\`\\\`\\\`
+Still: prefer narrowing (\\\`if (!root) throw\\\`) for safety.
+
+2. **After explicit check (narrower prefers):**
+\\\`\\\`\\\`ts
+if (user === undefined) throw new Error('user required');
+// After this, TS should narrow; !. rarely needed
+\\\`\\\`\\\`
+
+3. **Test code:**
+Quick-and-dirty mocking.
+
+**When \\\`!\\\` is bad:**
+
+\\\`\\\`\\\`ts
+const data = JSON.parse(input)!;  // ✗ no validation, likely crashes
+const result = response.data!.items!.map(...);  // ✗ hiding real null
+\\\`\\\`\\\`
+
+Fix: validate/narrow properly, use Result type, or Zod.
+
+**Patterns:**
+
+**1. Config defaults:**
+\\\`\\\`\\\`ts
+interface Config {
+  port?: number;
+  host?: string;
+  retries?: number;
+}
+
+const config: Config = loadConfig();
+
+const resolved = {
+  port: config.port ?? 3000,
+  host: config.host ?? 'localhost',
+  retries: config.retries ?? 3,
+};
+\\\`\\\`\\\`
+
+**2. Chained optional access:**
+\\\`\\\`\\\`ts
+interface Response {
+  data?: {
+    user?: {
+      profile?: { avatarUrl?: string };
+    };
+  };
+}
+
+const avatarUrl = response.data?.user?.profile?.avatarUrl ?? '/default.png';
+\\\`\\\`\\\`
+
+**3. Function call on possible undefined:**
+\\\`\\\`\\\`ts
+onClickHandler?.(event);  // call if exists, else undefined
+\\\`\\\`\\\`
+
+**4. Array index:**
+\\\`\\\`\\\`ts
+const first = items[0];  // without strict, type: T (may crash)
+// With noUncheckedIndexedAccess: items[0] is T | undefined
+const first = items[0] ?? defaultItem;
+\\\`\\\`\\\`
+
+**5. Short-circuit assignment:**
+\\\`\\\`\\\`ts
+// ES2021: logical assignment operators
+value ??= defaultValue;   // value = value ?? defaultValue
+value ||= defaultValue;   // falsy check
+value &&= newValue;       // only reassign if truthy
+\\\`\\\`\\\`
+
+**Common mistakes:**
+
+**1. || instead of ?? with valid zero:**
+\\\`\\\`\\\`ts
+const quantity = input || 1;  // Bug: quantity 0 becomes 1
+const quantity = input ?? 1;  // 0 stays 0
+\\\`\\\`\\\`
+
+**2. Non-null assert chaining:**
+\\\`\\\`\\\`ts
+response!.data!.items!.forEach(...);  // ✗ multiple ! — hiding real problems
+\\\`\\\`\\\`
+Fix: validate structure once at boundary.
+
+**3. ?? inside condition with || semantics intended:**
+\\\`\\\`\\\`ts
+if (user.name ?? user.email) { ... }  // works but confusing
+if (user.name || user.email) { ... }  // more conventional
+\\\`\\\`\\\`
+
+**4. Mixing ?? and || without parens:**
+\\\`\\\`\\\`ts
+const x = a ?? b || c;  // ✗ Syntax error — require parens
+const x = (a ?? b) || c;  // ok
+const x = a ?? (b || c);  // ok
+\\\`\\\`\\\`
+
+TS enforces grouping between \\\`??\\\` and \\\`||\\\`/\\\`&&\\\`.
+
+**Alternative — type narrowing:**
+
+\\\`\\\`\\\`ts
+function processUser(user?: User) {
+  if (!user) return;  // narrow
+  // Here user is User (not undefined)
+  console.log(user.name);
+}
+\\\`\\\`\\\`
+
+Early return ≥ ?. chains for readability sometimes.
+
+**Interview answer:**
+"Optional chaining \\\`?.\\\` safe access — any link null/undefined to whole expression undefined, no crash (\\\`user?.address?.city\\\`). Works on properties, arrays (\\\`arr?.[0]\\\`), method calls (\\\`fn?.()\\\`). Nullish coalescing \\\`??\\\` fallback only for null/undefined — critical difference from \\\`||\\\` which triggers on all falsy (0, '', false). Use \\\`??\\\` when 0/''/false are valid values (\\\`count ?? 10\\\` keeps 0, \\\`count || 10\\\` returns 10 for 0 — bug). Common combined: \\\`user?.address?.city ?? 'Unknown'\\\`. Non-null assertion \\\`!\\\` compile-time only, no runtime check — risky. Tolerable: DOM getElementById where markup guaranteed, after explicit check narrower preferred, test mocks. Bad: JSON.parse(x)!, response!.data!.items! chaining (hiding real nulls). Prefer narrowing (early return) over \\\`!\\\`. ES2021 logical assignment \\\`??=\\\`, \\\`||=\\\`, \\\`&&=\\\`. Mixing \\\`??\\\` + \\\`||\\\` needs parens — TS enforces. Early return + narrowing often cleaner than long ?. chains."`,
+    example: `// Real-world patterns
+
+interface UserProfile {
+  id: string;
+  name?: string;
+  email?: string;
+  settings?: {
+    theme?: 'light' | 'dark';
+    notifications?: {
+      email?: boolean;
+      sms?: boolean;
+    };
+  };
+  avatar?: { url?: string; alt?: string };
+}
+
+function renderUser(user: UserProfile) {
+  // Chained optional access with fallback
+  const displayName = user.name ?? user.email ?? 'Anonymous';
+  const theme = user.settings?.theme ?? 'light';
+  const emailNotif = user.settings?.notifications?.email ?? true;
+  const avatarUrl = user.avatar?.url ?? '/default-avatar.png';
+
+  return { displayName, theme, emailNotif, avatarUrl };
+}
+
+// Config defaults
+interface AppConfig {
+  port?: number;
+  dbUrl?: string;
+  cache?: { ttl?: number; maxSize?: number };
+}
+
+function resolveConfig(raw: AppConfig = {}) {
+  return {
+    port: raw.port ?? 3000,
+    dbUrl: raw.dbUrl ?? 'postgres://localhost/app',
+    cache: {
+      ttl: raw.cache?.ttl ?? 3600,
+      maxSize: raw.cache?.maxSize ?? 1000,
+    },
+  };
+}
+
+// WRONG — || with valid 0
+function badSetRetries(input: number | undefined) {
+  const retries = input || 3;  // Bug: input=0 → retries=3 (should stay 0)
+  return retries;
+}
+
+// RIGHT — ?? preserves 0
+function goodSetRetries(input: number | undefined) {
+  const retries = input ?? 3;  // 0 stays 0
+  return retries;
+}
+
+// Non-null assertion — tolerable DOM pattern (safer version uses narrowing)
+function initApp() {
+  // Risky — crashes if #root missing
+  // const root = document.getElementById('root')!;
+
+  // Better — narrow
+  const root = document.getElementById('root');
+  if (!root) throw new Error('#root not found');
+  // Here root: HTMLElement (narrowed from HTMLElement | null)
+  ReactDOM.createRoot(root).render(<App />);
+}
+
+// Optional method call
+function emit(handler?: (data: any) => void, data: any) {
+  handler?.(data);  // if handler, call it; else undefined
+}
+
+// Logical assignment
+const cache: Record<string, unknown> = {};
+function memoize(key: string, compute: () => unknown) {
+  cache[key] ??= compute();  // only compute if cache[key] is null/undefined
+  return cache[key];
+}`,
+  },
+  {
+    question: "Type assertion (`as`) pitfalls, JSON.parse safety, schema validation",
+    difficulty: 'Medium',
+    answer: `\`value as Type\` tells TS to treat a value as a different type without runtime check — it's a **trust-me** operator. Misuse: asserting JSON.parse output as a specific type without validation hides real-world shape mismatches that crash later. Rule of thumb: only use \`as\` when you truly know more than TS (e.g., after custom narrowing, or converting between known-compatible types). Safe pattern for untrusted data: parse to \`unknown\`, validate at the boundary with a **schema library** (Zod, Valibot, io-ts) that returns the proper type after confirming shape. Zod example: \`UserSchema.parse(data)\` throws on mismatch; \`safeParse\` returns a Result. For API responses, types alone aren't enough — add runtime validation at trust boundaries.`,
+    hinglish: `\\\`as\\\` TypeScript ka escape hatch — safety bypass. Overuse se bugs runtime pe aate hain.
+
+**What \\\`as\\\` actually does:**
+
+\\\`\\\`\\\`ts
+const x = 'hello' as number;  // ✗ Error — unrelated types
+
+const x = 'hello' as unknown as number;  // ✓ compiles (double cast bypass)
+x.toFixed();  // crashes at runtime — 'hello' doesn't have toFixed
+\\\`\\\`\\\`
+
+\\\`as\\\` compile-time only. No runtime check.
+
+**Common misuse — JSON.parse:**
+
+\\\`\\\`\\\`ts
+interface User { id: string; name: string; age: number; }
+
+const data = JSON.parse(apiResponse) as User;
+// TS thinks data is User.
+// But what if API returned { id: 123, naaame: "typo" }?
+data.name.toUpperCase();  // ✗ runtime crash
+\\\`\\\`\\\`
+
+Dangerous. \\\`as\\\` LIES to TS.
+
+**Safer: unknown + validation:**
+
+\\\`\\\`\\\`ts
+function isUser(x: unknown): x is User {
+  return (
+    typeof x === 'object' &&
+    x !== null &&
+    typeof (x as any).id === 'string' &&
+    typeof (x as any).name === 'string' &&
+    typeof (x as any).age === 'number'
+  );
+}
+
+const data: unknown = JSON.parse(apiResponse);
+if (!isUser(data)) throw new Error('invalid user shape');
+data.name.toUpperCase();  // ok — data narrowed to User
+\\\`\\\`\\\`
+
+Manual validators work but verbose.
+
+**Schema validation libraries — Zod:**
+
+\\\`\\\`\\\`ts
+import { z } from 'zod';
+
+const UserSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1).max(100),
+  age: z.number().int().positive(),
+  email: z.string().email(),
+  role: z.enum(['admin', 'user', 'guest']),
+  createdAt: z.string().datetime(),
+});
+
+type User = z.infer<typeof UserSchema>;  // auto-derived TS type
+
+// Parse — throws on invalid
+try {
+  const user = UserSchema.parse(JSON.parse(apiResponse));
+  // user: User (fully validated)
+} catch (e) {
+  console.error('validation failed', e);
+}
+
+// SafeParse — Result-style
+const result = UserSchema.safeParse(JSON.parse(apiResponse));
+if (result.success) {
+  console.log(result.data);  // User
+} else {
+  console.log(result.error.issues);  // detailed errors
+}
+\\\`\\\`\\\`
+
+Zod validates shape + types + business rules in one pass. Type auto-derived — no duplication.
+
+**Alternatives:**
+
+- **Valibot**: smaller, modular.
+- **io-ts**: fp-ts ecosystem.
+- **Yup**: form-focused.
+- **Joi**: Node.js tradition.
+- **Ajv**: JSON Schema standard.
+
+Zod most popular in TS ecosystem.
+
+**When \\\`as\\\` is legit:**
+
+**1. Narrowing TS can't see:**
+\\\`\\\`\\\`ts
+const el = document.querySelector('.user-card');
+// el: Element | null — but we know it's HTMLDivElement
+if (el) {
+  const div = el as HTMLDivElement;
+  div.offsetHeight;  // accessing div-specific property
+}
+\\\`\\\`\\\`
+
+Or better: narrow via \\\`instanceof HTMLDivElement\\\`.
+
+**2. Converting between compatible types:**
+\\\`\\\`\\\`ts
+const config = (loadConfig() ?? {}) as AppConfig;  // we know shape
+\\\`\\\`\\\`
+
+**3. "as const" — different purpose:**
+\\\`\\\`\\\`ts
+const colors = ['red', 'green', 'blue'] as const;
+// Not a type assertion — tells TS to narrow to literals
+\\\`\\\`\\\`
+
+**4. Branded types:**
+\\\`\\\`\\\`ts
+function userId(s: string): UserId {
+  validate(s);
+  return s as UserId;  // last-step branding
+}
+\\\`\\\`\\\`
+
+Encapsulated inside safe constructor.
+
+**Dangerous patterns to avoid:**
+
+**1. as any to shut up TS:**
+\\\`\\\`\\\`ts
+(obj as any).mysteryMethod();  // ✗ no safety
+\\\`\\\`\\\`
+
+Instead: find real type, add missing declaration, or use unknown + narrowing.
+
+**2. Double cast as unknown as T:**
+\\\`\\\`\\\`ts
+const x = someValue as unknown as TargetType;  // ✗ bypassing TS
+\\\`\\\`\\\`
+
+Red flag. Means types incompatible.
+
+**3. Casting arrays:**
+\\\`\\\`\\\`ts
+const strings: string[] = numbers as string[];  // ✗ nothing converts them
+\\\`\\\`\\\`
+
+Use \\\`.map(String)\\\` instead.
+
+**4. Mock returns in tests:**
+\\\`\\\`\\\`ts
+mockApi.getUser.mockResolvedValue({ name: 'R' } as User);
+// ✗ real User has more fields
+\\\`\\\`\\\`
+
+Pass complete mock or use \\\`Partial<User>\\\` + factory.
+
+**Boundary validation strategy:**
+
+**Where to validate:**
+1. API responses (fetch, axios).
+2. File reads (JSON, YAML config).
+3. localStorage / sessionStorage reads.
+4. URL params / query strings.
+5. Form inputs.
+6. Message queue payloads.
+
+Validate once at entry, types trusted inside.
+
+**Example — full flow:**
+
+\\\`\\\`\\\`ts
+// Define schema once
+const ApiUserSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  name: z.string().min(1),
+  joinedAt: z.string().datetime().transform(s => new Date(s)),
+});
+
+type ApiUser = z.infer<typeof ApiUserSchema>;
+
+async function fetchUser(id: string): Promise<ApiUser> {
+  const res = await fetch(\\\`/api/users/\\\${id}\\\`);
+  if (!res.ok) throw new Error('fetch failed');
+  const raw = await res.json();  // any
+  return ApiUserSchema.parse(raw);  // validated + typed
+}
+
+// Downstream uses trusted type:
+function greetUser(user: ApiUser) {
+  console.log(\\\`Hi \\\${user.name}, joined \\\${user.joinedAt.toDateString()}\\\`);
+}
+\\\`\\\`\\\`
+
+**Schema-first design:**
+
+Define schemas → derive types → API contracts, form validation, response parsing, feature flag configs all share schemas.
+
+**tRPC** / GraphQL end-to-end type safety eliminate manual validation for internal APIs.
+
+**Interview answer:**
+"\\\`as\\\` compile-time assertion — no runtime check, trust-me operator. Common misuse: JSON.parse(x) as User → API shape mismatch runtime crash, data.name.toUpperCase() throws if missing. Safe: parse to unknown + validate at boundary. Schema libraries: Zod most popular — define schema once, auto-derive type via \\\`z.infer\\\`, \\\`parse\\\` throws on invalid, \\\`safeParse\\\` returns Result. Alternatives: Valibot (lighter), io-ts (fp-ts), Ajv (JSON Schema standard). When \\\`as\\\` legit: narrowing TS can't infer (querySelector return type), inside branded-type constructors (after validation), \\\`as const\\\` (different purpose — literal narrowing). Avoid: \\\`as any\\\` to suppress errors, double-cast \\\`as unknown as T\\\` (red flag), array type cast without conversion. Boundary validation strategy: API responses, file reads, localStorage, URL params, form inputs, queue payloads — validate once at entry, trusted inside. tRPC/GraphQL eliminate manual validation for internal APIs end-to-end type safety."`,
+    example: `// Zod example — schema-first type safety
+import { z } from 'zod';
+
+// Define schema
+const OrderSchema = z.object({
+  id: z.string().uuid(),
+  customerId: z.string(),
+  items: z.array(z.object({
+    productId: z.string(),
+    qty: z.number().int().positive(),
+    priceCents: z.number().int().nonnegative(),
+  })).min(1, 'at least one item'),
+  total: z.number().int().nonnegative(),
+  status: z.enum(['draft', 'submitted', 'paid', 'shipped', 'cancelled']),
+  createdAt: z.string().datetime().transform(s => new Date(s)),
+  shippingAddress: z.object({
+    line1: z.string().min(1),
+    city: z.string().min(1),
+    pincode: z.string().regex(/^\\d{6}$/),
+  }).optional(),
+});
+
+type Order = z.infer<typeof OrderSchema>;
+
+// Boundary — API fetch
+async function fetchOrder(id: string): Promise<Order> {
+  const res = await fetch(\`/api/orders/\${id}\`);
+  if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+  const raw: unknown = await res.json();
+  return OrderSchema.parse(raw);  // throws if invalid
+}
+
+// Safer — Result-style
+async function tryFetchOrder(id: string): Promise<
+  | { ok: true; order: Order }
+  | { ok: false; error: string }
+> {
+  try {
+    const res = await fetch(\`/api/orders/\${id}\`);
+    if (!res.ok) return { ok: false, error: \`HTTP \${res.status}\` };
+    const raw = await res.json();
+    const parsed = OrderSchema.safeParse(raw);
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.issues.map(i => i.path.join('.') + ': ' + i.message).join('; ') };
+    }
+    return { ok: true, order: parsed.data };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'unknown' };
+  }
+}
+
+// Form input validation
+const SignupSchema = z.object({
+  email: z.string().email('invalid email'),
+  password: z.string().min(8, 'min 8 chars').regex(/[A-Z]/, 'needs uppercase'),
+  age: z.number().int().min(18, 'must be 18+'),
+});
+
+function validateSignup(formData: FormData) {
+  const data = {
+    email: formData.get('email'),
+    password: formData.get('password'),
+    age: Number(formData.get('age')),
+  };
+  return SignupSchema.safeParse(data);
+}
+
+// localStorage
+function loadPreferences(): UserPreferences {
+  const raw = localStorage.getItem('prefs');
+  if (!raw) return defaultPrefs;
+  try {
+    return UserPreferencesSchema.parse(JSON.parse(raw));
+  } catch {
+    localStorage.removeItem('prefs');  // corrupted
+    return defaultPrefs;
+  }
+}`,
+  },
+  {
+    question: "`as const` — literal narrowing, readonly tuples, typed config",
+    difficulty: 'Medium',
+    answer: `\`as const\` is a **const assertion** that narrows a value's inferred type as much as possible: literals stay literal (\`'GET'\` not widened to \`string\`), object properties become \`readonly\`, arrays become \`readonly\` tuples with literal elements. It's not a type assertion like \`as T\` — it's TS-specific syntax that affects inference. Classic uses: route/action tables, enum replacements, deriving union types from object values (\`type Role = typeof Roles[keyof typeof Roles]\`), immutable config, action types in Redux-style code. Pairs beautifully with \`satisfies\` for validated config. No runtime effect — compile-time only.`,
+    hinglish: `\\\`as const\\\` const assertion — modern TS me frequently needed for type precision.
+
+**Without \\\`as const\\\` — widening:**
+
+\\\`\\\`\\\`ts
+const config = {
+  method: 'GET',
+  cache: true,
+  retries: 3,
+};
+
+// Inferred:
+// { method: string; cache: boolean; retries: number }
+
+config.method = 'POST';  // allowed — method is just string
+\\\`\\\`\\\`
+
+TS "widens" literal types to their general types.
+
+**With \\\`as const\\\`:**
+
+\\\`\\\`\\\`ts
+const config = {
+  method: 'GET',
+  cache: true,
+  retries: 3,
+} as const;
+
+// Inferred:
+// { readonly method: 'GET'; readonly cache: true; readonly retries: 3 }
+
+config.method = 'POST';  // ✗ Error — readonly
+config.method;  // 'GET' literal
+\\\`\\\`\\\`
+
+Deep readonly + preserved literals.
+
+**Array vs readonly tuple:**
+
+\\\`\\\`\\\`ts
+const sizes = ['small', 'medium', 'large'];
+// Inferred: string[]
+
+const sizes = ['small', 'medium', 'large'] as const;
+// Inferred: readonly ['small', 'medium', 'large']
+\\\`\\\`\\\`
+
+Each element's literal preserved. Array treated as fixed tuple.
+
+**Use case 1 — deriving union types:**
+
+\\\`\\\`\\\`ts
+const roles = ['admin', 'user', 'guest'] as const;
+type Role = typeof roles[number];
+// 'admin' | 'user' | 'guest'
+
+function assignRole(role: Role) { ... }
+assignRole('admin');    // ok
+assignRole('manager');  // ✗ Error
+\\\`\\\`\\\`
+
+Single source of truth — array + type.
+
+**Use case 2 — enum replacement:**
+
+\\\`\\\`\\\`ts
+// Instead of:
+enum Status { PENDING = 'pending', COMPLETE = 'complete' }
+
+// Modern approach:
+const Status = {
+  PENDING: 'pending',
+  COMPLETE: 'complete',
+  FAILED: 'failed',
+} as const;
+
+type StatusKey = keyof typeof Status;           // 'PENDING' | 'COMPLETE' | 'FAILED'
+type StatusValue = (typeof Status)[StatusKey];  // 'pending' | 'complete' | 'failed'
+
+function setStatus(s: StatusValue) { ... }
+setStatus(Status.PENDING);  // ok
+\\\`\\\`\\\`
+
+Zero runtime overhead vs \\\`enum\\\` which generates helper code.
+
+**Use case 3 — route table:**
+
+\\\`\\\`\\\`ts
+const routes = {
+  home: '/',
+  users: '/users',
+  userDetail: '/users/:id',
+  orders: '/orders',
+} as const;
+
+type RouteKey = keyof typeof routes;      // 'home' | 'users' | 'userDetail' | 'orders'
+type RoutePath = typeof routes[RouteKey]; // '/' | '/users' | '/users/:id' | '/orders'
+
+function navigate(key: RouteKey) {
+  router.push(routes[key]);
+}
+\\\`\\\`\\\`
+
+**Use case 4 — Redux-style action types:**
+
+\\\`\\\`\\\`ts
+const incrementAction = { type: 'counter/increment', payload: 1 } as const;
+// Type: { readonly type: 'counter/increment'; readonly payload: 1 }
+
+// Without as const, type: { type: string; payload: number }
+// Reducer switch on action.type wouldn't narrow properly.
+\\\`\\\`\\\`
+
+**Use case 5 — immutable config:**
+
+\\\`\\\`\\\`ts
+const API_CONFIG = {
+  baseUrl: 'https://api.example.com',
+  timeout: 30000,
+  retries: 3,
+  endpoints: {
+    users: '/users',
+    orders: '/orders',
+  },
+} as const;
+
+// Can't mutate anywhere:
+API_CONFIG.timeout = 10000;             // ✗ Error
+API_CONFIG.endpoints.users = '/new';    // ✗ Error (deep readonly)
+\\\`\\\`\\\`
+
+Safety for shared config.
+
+**Use case 6 — discriminated union variants:**
+
+\\\`\\\`\\\`ts
+const loading = { status: 'loading' } as const;
+const success = (data: User) => ({ status: 'success', data } as const);
+const error = (msg: string) => ({ status: 'error', message: msg } as const);
+
+type State =
+  | typeof loading
+  | ReturnType<typeof success>
+  | ReturnType<typeof error>;
+
+function render(state: State) {
+  switch (state.status) {
+    case 'loading': return 'Loading...';
+    case 'success': return state.data.name;  // narrowed to success
+    case 'error': return state.message;
+  }
+}
+\\\`\\\`\\\`
+
+**Combining with \\\`satisfies\\\`:**
+
+\\\`\\\`\\\`ts
+type Theme = { primary: string; secondary: string; };
+
+const lightTheme = {
+  primary: '#ffffff',
+  secondary: '#000000',
+} as const satisfies Theme;
+
+lightTheme.primary;  // '#ffffff' literal, not string
+// Shape validated against Theme
+\\\`\\\`\\\`
+
+**Partial usage — specific positions:**
+
+\\\`\\\`\\\`ts
+const action = {
+  type: 'ADD_USER' as const,  // just this literal
+  payload: someUser,           // let payload widen normally
+};
+// type: { type: 'ADD_USER'; payload: User }
+\\\`\\\`\\\`
+
+Narrow only what needs narrowing.
+
+**Const assertion limits:**
+
+**1. Not a runtime freeze:**
+TS-only. For runtime immutability, use \\\`Object.freeze\\\` or \\\`const\\\` + good discipline.
+
+\\\`\\\`\\\`ts
+const config = { x: 1 } as const;
+(config as any).x = 2;  // mutates at runtime — TS doesn't block casts
+\\\`\\\`\\\`
+
+**2. Can't use with regular variables:**
+\\\`\\\`\\\`ts
+let x = 'hello' as const;  // works but let kinda defeats purpose
+\\\`\\\`\\\`
+
+Use with \\\`const\\\` for consistency.
+
+**3. Function return — not with regular as const:**
+\\\`\\\`\\\`ts
+function create() {
+  return { x: 1, y: 2 };  // Return type widened
+}
+
+function create() {
+  return { x: 1, y: 2 } as const;  // Return type narrow
+}
+\\\`\\\`\\\`
+
+**4. Template literals too:**
+\\\`\\\`\\\`ts
+const greeting = \\\`hello \\\${name}\\\` as const;  // Error — variable makes it non-literal
+const greeting = 'hello world' as const;    // 'hello world'
+\\\`\\\`\\\`
+
+**\\\`as const\\\` vs readonly modifier:**
+
+\\\`\\\`\\\`ts
+const a: readonly string[] = ['x'];  // readonly, but array of string
+const b = ['x'] as const;             // readonly tuple ['x']
+\\\`\\\`\\\`
+
+\\\`as const\\\` more specific — preserves literals.
+
+**Interview answer:**
+"\\\`as const\\\` const assertion — value ko maximally narrow infer karta: literals stay literal (\\\`'GET'\\\` not widened to string), object properties readonly, arrays readonly tuples. Compile-time only, no runtime effect. Classic uses: deriving union types from array (\\\`type Role = typeof roles[number]\\\` gives 'admin'|'user'|'guest'), enum replacement without runtime overhead (\\\`const Status = { PENDING: 'pending' } as const; type StatusValue = typeof Status[keyof typeof Status]\\\`), route tables, immutable config (deep readonly), Redux action types for narrowing switches. \\\`as const satisfies T\\\` combined: readonly + literal + shape validated. Not a runtime freeze — TS only; cast as any still mutates. Different from \\\`readonly\\\` modifier — \\\`as const\\\` more specific preserves literals, readonly just prevents assignment but keeps widened types. Partial use \\\`type: 'X' as const\\\` narrows only that position."`,
+    example: `// Classic patterns
+
+// 1. Deriving unions from arrays
+const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
+type HttpMethod = typeof HTTP_METHODS[number];
+// 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+function request(url: string, method: HttpMethod) { /* ... */ }
+request('/api', 'GET');     // ok
+request('/api', 'TRACE');   // ✗ Error
+
+// 2. Enum replacement
+const UserRole = {
+  ADMIN: 'admin',
+  EDITOR: 'editor',
+  VIEWER: 'viewer',
+} as const;
+
+type UserRoleKey = keyof typeof UserRole;       // 'ADMIN' | 'EDITOR' | 'VIEWER'
+type UserRoleValue = typeof UserRole[UserRoleKey]; // 'admin' | 'editor' | 'viewer'
+
+function hasPermission(role: UserRoleValue, action: string): boolean {
+  if (role === UserRole.ADMIN) return true;
+  // TS narrows: action === 'admin' here
+  return false;
+}
+
+// 3. Immutable app config
+const CONFIG = {
+  api: {
+    baseUrl: 'https://api.example.com',
+    version: 'v2',
+  },
+  pagination: {
+    pageSize: 25,
+    maxPages: 100,
+  },
+  features: ['comments', 'reactions', 'bookmarks'],
+} as const;
+
+// All nested + arrays are readonly
+// CONFIG.pagination.pageSize = 50;  // ✗ Error
+// CONFIG.features.push('shares');    // ✗ Error
+
+type FeatureFlag = typeof CONFIG.features[number];
+// 'comments' | 'reactions' | 'bookmarks'
+
+// 4. Discriminated union with as const
+function fetchResult<T>(data: T | null, error: Error | null) {
+  if (error) return { status: 'error', error: error.message } as const;
+  if (data) return { status: 'success', data } as const;
+  return { status: 'loading' } as const;
+}
+
+const r = fetchResult(user, null);
+switch (r.status) {
+  case 'success': console.log(r.data); break;   // r.data: User
+  case 'error':   console.log(r.error); break;  // r.error: string
+  case 'loading': console.log('waiting'); break;
+}
+
+// 5. as const + satisfies — best of both
+type Routes = Record<string, { path: string; auth: boolean }>;
+
+const routes = {
+  home:    { path: '/',       auth: false },
+  profile: { path: '/me',     auth: true },
+  admin:   { path: '/admin',  auth: true },
+} as const satisfies Routes;
+
+routes.home.path;   // '/' literal preserved
+routes.admin.auth;  // true literal
+// Shape validated against Routes type
+
+// 6. Typed state machine states
+const states = {
+  idle: { kind: 'idle' },
+  loading: { kind: 'loading' },
+  success: (data: unknown) => ({ kind: 'success', data } as const),
+  error: (msg: string) => ({ kind: 'error', msg } as const),
+} as const;`,
+  },
+
+  {
+    question: "Function overloading vs generic/union signatures",
+    difficulty: 'Medium',
+    answer: `**Function overloading** declares multiple call signatures for one implementation so TS gives callers accurate return types based on which input shape they pass. Pattern: write overload signatures (no body), then one implementation signature with a union/any that handles all. Use when: (1) different input types produce **different** return types that can't be expressed with generics, (2) you want to prevent certain parameter combinations. Alternatives: **generics** (preserve input↔output relationship elegantly for parallel types), **union types** (same return regardless), **conditional types** (advanced — return depends on input type). Prefer generics/conditionals when they fit — overloading can be verbose and error-prone (overloads must match implementation).`,
+    hinglish: `Function overloading classic TS feature — ek function multiple signatures de sakta hai.
+
+**Basic overload syntax:**
+
+\\\`\\\`\\\`ts
+// Overload signatures (no body)
+function format(value: string): string;
+function format(value: number): string;
+function format(value: Date): string;
+
+// Implementation signature (with body) — union covers all
+function format(value: string | number | Date): string {
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === 'number') return value.toFixed(2);
+  return value.toUpperCase();
+}
+
+format('hello');       // string
+format(42);            // string
+format(new Date());    // string
+format(true);          // ✗ Error — no matching overload
+\\\`\\\`\\\`
+
+Caller sees only overload signatures. Implementation must handle all.
+
+**Classic example — different return types:**
+
+\\\`\\\`\\\`ts
+function parseInput(input: string): string;
+function parseInput(input: number[]): number;
+function parseInput(input: boolean): boolean;
+
+function parseInput(input: string | number[] | boolean): string | number | boolean {
+  if (typeof input === 'string') return input.trim();
+  if (Array.isArray(input)) return input.reduce((a, b) => a + b, 0);
+  return !input;
+}
+
+const s = parseInput('hi');      // s: string
+const n = parseInput([1, 2, 3]); // n: number
+const b = parseInput(true);      // b: boolean
+\\\`\\\`\\\`
+
+Caller gets specific return type per input.
+
+**Why not just union return?**
+
+\\\`\\\`\\\`ts
+function parseInput(input: string | number[] | boolean): string | number | boolean {
+  // ...
+}
+
+const result = parseInput('hi');
+// result: string | number | boolean — caller must narrow every time
+\\\`\\\`\\\`
+
+Caller loses precision. Overloads give exact return.
+
+**Overload gotcha — implementation signature not callable:**
+
+\\\`\\\`\\\`ts
+function format(value: string): string;
+function format(value: number): string;
+function format(value: string | number): string {  // impl not visible to caller
+  // ...
+}
+
+format('x' as string | number);  // ✗ Error — no overload matches union
+\\\`\\\`\\\`
+
+Impl signature not an overload. Union input requires union overload.
+
+Fix:
+\\\`\\\`\\\`ts
+function format(value: string): string;
+function format(value: number): string;
+function format(value: string | number): string;  // expose union explicitly
+function format(value: string | number): string { /* ... */ }
+\\\`\\\`\\\`
+
+**Generics — often better:**
+
+Same input/output type relationship:
+\\\`\\\`\\\`ts
+function identity<T>(x: T): T { return x; }
+
+const s = identity('hello');  // s: string
+const n = identity(42);       // n: number
+\\\`\\\`\\\`
+
+No overload needed. Generics preserve relationship.
+
+**Union types — when return same:**
+
+\\\`\\\`\\\`ts
+function toString(value: string | number): string {
+  return String(value);
+}
+\\\`\\\`\\\`
+
+No overload needed.
+
+**Conditional types — advanced alternative:**
+
+\\\`\\\`\\\`ts
+type ParseResult<T> =
+  T extends string ? string :
+  T extends number[] ? number :
+  T extends boolean ? boolean :
+  never;
+
+function parseInput<T extends string | number[] | boolean>(input: T): ParseResult<T> {
+  if (typeof input === 'string') return input.trim() as ParseResult<T>;
+  if (Array.isArray(input)) return input.reduce((a, b) => a + b, 0) as ParseResult<T>;
+  return !input as ParseResult<T>;
+}
+
+const s = parseInput('hi');       // s: string
+const n = parseInput([1, 2, 3]);  // n: number
+const b = parseInput(true);       // b: boolean
+\\\`\\\`\\\`
+
+More complex but single function, no overload duplication.
+
+**Common overload uses:**
+
+**1. DOM API-like (different element types):**
+\\\`\\\`\\\`ts
+function createElement(tag: 'div'): HTMLDivElement;
+function createElement(tag: 'input'): HTMLInputElement;
+function createElement(tag: 'img'): HTMLImageElement;
+function createElement(tag: string): HTMLElement;
+
+function createElement(tag: string): HTMLElement {
+  return document.createElement(tag);
+}
+
+const div = createElement('div');     // div: HTMLDivElement
+const input = createElement('input'); // input: HTMLInputElement
+\\\`\\\`\\\`
+
+TS lib does this for actual createElement.
+
+**2. Builder methods:**
+\\\`\\\`\\\`ts
+class Query {
+  where(condition: string): this;
+  where(key: string, value: unknown): this;
+  where(key: string, op: string, value: unknown): this;
+  where(...args: unknown[]): this {
+    // parse args, add condition
+    return this;
+  }
+}
+
+query.where('active = true');
+query.where('age', 18);
+query.where('age', '>', 18);
+\\\`\\\`\\\`
+
+**3. Event emitter:**
+\\\`\\\`\\\`ts
+interface Events {
+  click: { x: number; y: number };
+  focus: { target: string };
+  keydown: { key: string };
+}
+
+class Emitter {
+  on<K extends keyof Events>(event: K, handler: (data: Events[K]) => void): void {
+    // ...
+  }
+}
+
+emitter.on('click', (e) => console.log(e.x, e.y));  // e: { x, y }
+emitter.on('focus', (e) => console.log(e.target));  // e: { target }
+\\\`\\\`\\\`
+
+Generic + mapped type — no overload needed.
+
+**4. API with optional args:**
+\\\`\\\`\\\`ts
+function fetchUser(id: string): Promise<User>;
+function fetchUser(id: string, options: FetchOptions): Promise<User>;
+function fetchUser(id: string, options?: FetchOptions): Promise<User> {
+  // ...
+}
+\\\`\\\`\\\`
+
+Overload or optional param both work. Optional param simpler:
+\\\`\\\`\\\`ts
+function fetchUser(id: string, options?: FetchOptions): Promise<User> { ... }
+\\\`\\\`\\\`
+
+**Overload pitfalls:**
+
+**1. Order matters:**
+Specific first, general last:
+\\\`\\\`\\\`ts
+function fn(x: string): 'string';
+function fn(x: number): 'number';
+function fn(x: 'special'): 'special';  // ← never reached — string overload matches first
+function fn(x: any): any { ... }
+\\\`\\\`\\\`
+
+TS picks first matching overload.
+
+**2. Implementation must satisfy all:**
+\\\`\\\`\\\`ts
+function f(x: string): string;
+function f(x: number): number;
+function f(x: any): string | number {  // must accept all, return union
+  if (typeof x === 'string') return x;
+  return x;
+}
+\\\`\\\`\\\`
+
+**3. Overload not bypassable:**
+Once overloaded, impl signature inaccessible to callers.
+
+**Modern alternative — use overloads sparingly:**
+
+Most cases: generics, union, conditional types, or discriminated unions solve without overloads.
+
+Overloads best for:
+- Legacy JS APIs with wildly different signatures.
+- Cases where all other approaches get awkward.
+
+**Interview answer:**
+"Function overloading me ek function multiple call signatures declare karta — callers ko specific return type per input shape milta. Pattern: overload signatures (no body) + ek implementation signature (body, union handle). Different input → different return when generics/conditionals fit nahi (format(string→string), format(number→number) distinct). Alternative: generics preserve input↔output relationship elegantly (identity<T>(x: T): T), union type when return same regardless, conditional types advanced (\\\`T extends string ? string : T extends number ? number : never\\\`). Overload gotchas: implementation signature not visible to callers (union input needs union overload declared), order matters (specific first, general last), impl must satisfy all. Common uses: DOM createElement (tag → specific element type), builder methods with varied args, event emitter (though mapped generic better). Modern preference: use overload sparingly — generics/conditional types/discriminated unions handle most cases cleaner. Overload best for legacy JS APIs with wildly different signatures."`,
+    example: `// Full overload patterns
+
+// 1. Classic different-return overload
+function toArray(value: string): string[];
+function toArray(value: number): number[];
+function toArray(value: boolean): boolean[];
+function toArray(value: unknown): unknown[] {
+  return [value];
+}
+const strs = toArray('x');    // string[]
+const nums = toArray(1);      // number[]
+
+// 2. DOM-style — specific tag → specific element
+function makeEl(tag: 'div'): HTMLDivElement;
+function makeEl(tag: 'input'): HTMLInputElement;
+function makeEl(tag: 'img'): HTMLImageElement;
+function makeEl(tag: 'canvas'): HTMLCanvasElement;
+function makeEl(tag: string): HTMLElement;
+function makeEl(tag: string): HTMLElement {
+  return document.createElement(tag);
+}
+
+// 3. Overload for optional-arg ambiguity
+function format(value: Date): string;
+function format(value: Date, locale: string): string;
+function format(value: Date, locale: string, options: Intl.DateTimeFormatOptions): string;
+function format(
+  value: Date,
+  locale: string = 'en',
+  options: Intl.DateTimeFormatOptions = {}
+): string {
+  return new Intl.DateTimeFormat(locale, options).format(value);
+}
+
+// 4. Builder with chaining overloads
+class QueryBuilder {
+  where(sql: string): this;
+  where(key: string, value: unknown): this;
+  where(key: string, op: '=' | '!=' | '>' | '<', value: unknown): this;
+  where(...args: unknown[]): this {
+    if (args.length === 1) {
+      // raw SQL string
+    } else if (args.length === 2) {
+      // key = value
+    } else {
+      // key op value
+    }
+    return this;
+  }
+}
+
+const q = new QueryBuilder()
+  .where('active = true')
+  .where('role', 'admin')
+  .where('age', '>', 18);
+
+// 5. Generic alternative — often cleaner than overload
+interface Events {
+  'user:login': { userId: string; at: Date };
+  'user:logout': { userId: string };
+  'order:placed': { orderId: string; total: number };
+}
+
+class TypedEmitter {
+  on<K extends keyof Events>(event: K, handler: (data: Events[K]) => void): void {
+    // ...
+  }
+  emit<K extends keyof Events>(event: K, data: Events[K]): void {
+    // ...
+  }
+}
+
+const e = new TypedEmitter();
+e.on('user:login', (data) => data.userId);  // data: { userId, at }
+e.emit('order:placed', { orderId: 'O1', total: 500 });
+
+// 6. Conditional type alternative — one function, precise return
+type Parsed<T> =
+  T extends string ? string :
+  T extends number ? number :
+  T extends boolean ? boolean :
+  never;
+
+function parse<T extends string | number | boolean>(input: T): Parsed<T> {
+  return input as Parsed<T>;  // actual logic would convert
+}
+
+const p1 = parse('hello');  // string
+const p2 = parse(42);       // number
+const p3 = parse(true);     // boolean`,
+  },
+  {
+    question: "Class access modifiers (public/private/protected), parameter properties, #private",
+    difficulty: 'Easy',
+    answer: `TS access modifiers are **compile-time** restrictions on class members: **public** (default, accessible anywhere), **private** (only inside the class), **protected** (class + subclasses). They don't exist at runtime — a cast to \`any\` bypasses them. **Parameter properties** let you declare + assign class fields in the constructor signature (\`constructor(public id: string)\`) — eliminating boilerplate. **ECMAScript \`#private\` fields** (true JS feature) enforce privacy at **runtime** — unmatchable from outside, even via reflection. Prefer \`#\` fields in new code for real encapsulation; use TS modifiers when working with existing codebases or JavaScript interop is a concern. \`readonly\` makes properties immutable after construction.`,
+    hinglish: `TS class modifiers aur modern JS private fields me difference + practical patterns.
+
+**TS modifiers — compile-time only:**
+
+\\\`\\\`\\\`ts
+class Account {
+  public id: string;          // accessible anywhere (default)
+  private balance: number;     // only inside class
+  protected owner: string;     // class + subclasses
+
+  constructor(id: string, balance: number, owner: string) {
+    this.id = id;
+    this.balance = balance;
+    this.owner = owner;
+  }
+}
+
+const acc = new Account('A1', 1000, 'Rahul');
+acc.id;       // ok
+acc.balance;  // ✗ Error — private
+acc.owner;    // ✗ Error — protected
+\\\`\\\`\\\`
+
+**Important: compile-time only.** Runtime JS has no concept:
+\\\`\\\`\\\`ts
+(acc as any).balance;  // 1000 — accessible!
+\\\`\\\`\\\`
+
+Cast to \\\`any\\\` bypasses. Not true encapsulation.
+
+**Parameter properties — shorthand:**
+
+Instead of:
+\\\`\\\`\\\`ts
+class Account {
+  public id: string;
+  private balance: number;
+  protected owner: string;
+
+  constructor(id: string, balance: number, owner: string) {
+    this.id = id;
+    this.balance = balance;
+    this.owner = owner;
+  }
+}
+\\\`\\\`\\\`
+
+Shorthand:
+\\\`\\\`\\\`ts
+class Account {
+  constructor(
+    public id: string,
+    private balance: number,
+    protected owner: string,
+  ) {}
+}
+\\\`\\\`\\\`
+
+Modifier prefix on constructor param → declare field + assign in one step. Common in Angular / DI-heavy code.
+
+**ECMAScript #private fields — runtime enforced:**
+
+Native JS feature, not TS-specific:
+\\\`\\\`\\\`ts
+class Account {
+  id: string;
+  #balance: number;  // true private
+  #owner: string;
+
+  constructor(id: string, balance: number, owner: string) {
+    this.id = id;
+    this.#balance = balance;
+    this.#owner = owner;
+  }
+
+  getBalance() { return this.#balance; }
+}
+
+const acc = new Account('A1', 1000, 'Rahul');
+acc.id;         // ok
+acc.#balance;   // ✗ SyntaxError at compile time
+(acc as any)['#balance'];  // undefined — cannot access
+\\\`\\\`\\\`
+
+\\\`#\\\` fields truly inaccessible from outside — syntax-level + runtime enforcement.
+
+**\\\`#\\\` vs private — differences:**
+
+| | TS \\\`private\\\` | JS \\\`#\\\` |
+|-|---------------|----------|
+| Enforcement | Compile-time | Runtime |
+| Castable bypass | Yes (as any) | No |
+| Subclass accessible | No | No |
+| Reflection (JSON.stringify) | Serialized (yes) | Not serialized |
+| In existing object.hasOwnProperty | Yes | No (special handling) |
+| Older runtime target | Works | Need ES2022 target |
+| Access pattern | this.field | this.#field |
+
+**Mixing TS + # (common):**
+
+\\\`\\\`\\\`ts
+class User {
+  readonly id: string;
+  #passwordHash: string;
+  private secretKey: string;
+  public email: string;
+
+  constructor(id: string, email: string, passwordHash: string, secretKey: string) {
+    this.id = id;
+    this.email = email;
+    this.#passwordHash = passwordHash;
+    this.secretKey = secretKey;
+  }
+}
+\\\`\\\`\\\`
+
+Mix strategically:
+- \\\`#\\\` for sensitive values (passwords, keys).
+- TS private for internal implementation details.
+- Public for API.
+- readonly for construction-time-set.
+
+**readonly — immutable after init:**
+
+\\\`\\\`\\\`ts
+class Order {
+  constructor(
+    public readonly id: string,
+    public readonly items: readonly OrderItem[],
+  ) {}
+}
+
+const o = new Order('O1', [...]);
+o.id = 'O2';     // ✗ Error — readonly
+o.items.push(x); // ✗ Error — readonly array
+\\\`\\\`\\\`
+
+**Shallow readonly — gotcha:**
+
+\\\`\\\`\\\`ts
+class Config {
+  readonly settings: { timeout: number };
+}
+
+const c = new Config();
+c.settings = {...};         // ✗ Error
+c.settings.timeout = 100;   // ✓ allowed — only reference is readonly
+\\\`\\\`\\\`
+
+Deep immutability needs \\\`Readonly<T>\\\` or recursive types or Object.freeze.
+
+**Protected access — subclass inheritance:**
+
+\\\`\\\`\\\`ts
+class Vehicle {
+  protected speed: number = 0;
+
+  protected accelerate(delta: number) {
+    this.speed += delta;
+  }
+}
+
+class Car extends Vehicle {
+  drive() {
+    this.accelerate(10);  // ok — protected accessible in subclass
+    console.log(this.speed);
+  }
+}
+
+class Owner {
+  v = new Vehicle();
+  check() {
+    this.v.speed;  // ✗ Error — protected
+  }
+}
+\\\`\\\`\\\`
+
+Protected for implementation details subclasses need.
+
+**Static members with access modifiers:**
+
+\\\`\\\`\\\`ts
+class Counter {
+  private static count = 0;
+
+  static increment() { Counter.count++; }
+  static get value() { return Counter.count; }
+}
+
+Counter.increment();
+Counter.value;  // 1
+Counter.count;  // ✗ Error — private
+\\\`\\\`\\\`
+
+**Abstract classes + modifiers:**
+
+\\\`\\\`\\\`ts
+abstract class Animal {
+  protected abstract sound(): string;  // must be implemented, protected scope
+
+  describe() {
+    return \\\`A \\\${this.constructor.name} says \\\${this.sound()}\\\`;
+  }
+}
+
+class Dog extends Animal {
+  protected sound() { return 'woof'; }
+}
+
+const d = new Dog();
+d.describe();     // ok
+d.sound();        // ✗ Error — protected
+\\\`\\\`\\\`
+
+**Getters/setters with modifiers:**
+
+\\\`\\\`\\\`ts
+class Temperature {
+  #celsius: number;
+
+  constructor(celsius: number) {
+    this.#celsius = celsius;
+  }
+
+  get fahrenheit() { return (this.#celsius * 9) / 5 + 32; }
+  set fahrenheit(f: number) { this.#celsius = ((f - 32) * 5) / 9; }
+
+  get celsius() { return this.#celsius; }
+  private set celsius(c: number) {
+    if (c < -273.15) throw new Error('below absolute zero');
+    this.#celsius = c;
+  }
+}
+\\\`\\\`\\\`
+
+**Choosing — guidelines:**
+
+1. **New code:** use \\\`#\\\` for sensitive/private state.
+2. **Legacy TS codebases:** \\\`private\\\` modifier remains fine if you've standardized.
+3. **Interop with plain JS:** \\\`#\\\` can be surprising for JS consumers; document.
+4. **DI (Angular, Nest):** parameter properties common — \\\`constructor(private svc: Service)\\\`.
+5. **Readonly:** always for IDs, creation timestamps, immutable value objects.
+
+**Interview answer:**
+"TS access modifiers compile-time only: \\\`public\\\` (default), \\\`private\\\` (class-only), \\\`protected\\\` (class + subclass). No runtime enforcement — cast to \\\`any\\\` bypasses, serialization sees them. Parameter properties shorthand: \\\`constructor(public id: string, private secret: string)\\\` declare + assign in one step — Angular / DI codebases me common. ECMAScript \\\`#private\\\` fields (ES2022) true runtime enforcement — syntax-level + reflection safe (hasOwnProperty, JSON.stringify skip, (as any) bypass nahi). Prefer \\\`#\\\` for sensitive values (passwords, keys), TS \\\`private\\\` for internal implementation details. \\\`readonly\\\` immutable after construction (property reference, not deep). Protected for implementation details subclasses need. Static + modifiers work (private static count). Abstract classes with protected abstract methods. In new code: \\\`#\\\` fields for sensitive, TS modifiers for convention in team codebase. Legacy TS still fine with \\\`private\\\`."`,
+    example: `// Real-world — User class with mix of modifiers
+class User {
+  // Public identity
+  readonly id: string;
+  public email: string;
+
+  // Protected — subclasses access, not external
+  protected lastLogin: Date | null = null;
+
+  // Private via TS — convention only, bypassable
+  private _loginCount: number = 0;
+
+  // Truly private — runtime enforced
+  #passwordHash: string;
+  #sessionSecret: string;
+
+  constructor(id: string, email: string, passwordHash: string) {
+    this.id = id;
+    this.email = email;
+    this.#passwordHash = passwordHash;
+    this.#sessionSecret = crypto.randomUUID();
+  }
+
+  verifyPassword(plain: string): boolean {
+    return bcrypt.compareSync(plain, this.#passwordHash);
+  }
+
+  recordLogin() {
+    this.lastLogin = new Date();
+    this._loginCount++;
+  }
+
+  getStats() {
+    return { loginCount: this._loginCount, lastLogin: this.lastLogin };
+  }
+}
+
+class AdminUser extends User {
+  #permissions: Set<string>;
+
+  constructor(id: string, email: string, passwordHash: string, perms: string[]) {
+    super(id, email, passwordHash);
+    this.#permissions = new Set(perms);
+  }
+
+  checkPermission(perm: string) {
+    return this.#permissions.has(perm);
+  }
+
+  // protected lastLogin accessible here
+  lastSeenSummary() {
+    return this.lastLogin ? \`Last seen \${this.lastLogin.toISOString()}\` : 'Never';
+  }
+}
+
+// Parameter properties — DI style
+class OrderService {
+  constructor(
+    private readonly userRepo: UserRepository,
+    private readonly orderRepo: OrderRepository,
+    private readonly logger: Logger,
+  ) {}
+
+  async placeOrder(userId: string, items: Item[]) {
+    this.logger.info('placing order', { userId });
+    const user = await this.userRepo.find(userId);
+    // ...
+  }
+}
+
+// Factory + parameter properties + readonly
+class Money {
+  constructor(
+    public readonly amount: number,
+    public readonly currency: 'USD' | 'INR' | 'EUR',
+  ) {
+    if (amount < 0) throw new Error('negative amount');
+    Object.freeze(this);  // runtime immutability for value object
+  }
+
+  add(other: Money): Money {
+    if (this.currency !== other.currency) throw new Error('currency mismatch');
+    return new Money(this.amount + other.amount, this.currency);
+  }
+}
+
+// Serialization note
+const u = new User('u1', 'r@x.com', 'hash');
+console.log(JSON.stringify(u));
+// Shows public + protected (private TS) fields, but NOT # fields:
+// {"id":"u1","email":"r@x.com","lastLogin":null,"_loginCount":0}`,
+  },
+  {
+    question: "Declaration files (.d.ts), @types, module augmentation",
+    difficulty: 'Medium',
+    answer: `**.d.ts** files declare types without implementation — describing shape of JS code for TS to type-check against. Three main cases: (1) **@types/\* packages** on DefinitelyTyped (e.g., \`@types/node\`, \`@types/lodash\`) provide community types for untyped JS libraries. (2) Writing your own .d.ts for internal JS modules or globals. (3) **Module augmentation** — extending existing module types (e.g., adding \`user\` to \`Express.Request\`) via \`declare module 'express' { interface Request { user?: User } }\`. **Declaration merging** lets interfaces with the same name combine across files/libraries. Use ambient declarations (\`declare module 'foo';\`) for quick untyped imports. Libraries typically ship their own types (\`types\` field in package.json) — no @types needed.`,
+    hinglish: `.d.ts files aur @types ecosystem TS ecosystem ka foundation. Advanced augmentation patterns bhi.
+
+**.d.ts — declaration-only files:**
+
+Describe types, no implementation:
+\\\`\\\`\\\`ts
+// math-utils.d.ts
+export function add(a: number, b: number): number;
+export function multiply(a: number, b: number): number;
+export const PI: number;
+\\\`\\\`\\\`
+
+No function body — just type declarations. Paired with JS implementation:
+\\\`\\\`\\\`js
+// math-utils.js
+export function add(a, b) { return a + b; }
+export function multiply(a, b) { return a * b; }
+export const PI = 3.14159;
+\\\`\\\`\\\`
+
+TS uses .d.ts for type checking; JS actually runs.
+
+**@types packages — DefinitelyTyped:**
+
+Community-maintained type packages:
+\\\`\\\`\\\`bash
+npm i -D @types/lodash @types/express @types/node
+\\\`\\\`\\\`
+
+Nothing to import — TS picks up automatically from \\\`node_modules/@types\\\`.
+
+\\\`\\\`\\\`ts
+import _ from 'lodash';
+import express from 'express';
+// All typed thanks to @types packages
+\\\`\\\`\\\`
+
+**Libraries ship own types:**
+
+Modern packages include types:
+\\\`\\\`\\\`json
+// package.json
+{
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js",
+      "types": "./dist/index.d.ts"
+    }
+  }
+}
+\\\`\\\`\\\`
+
+No separate @types needed. React, Vue, Vite etc. ship their own.
+
+**Writing your own .d.ts:**
+
+**1. For an untyped library:**
+\\\`\\\`\\\`ts
+// types/my-lib.d.ts
+declare module 'my-lib' {
+  export function doThing(x: string): number;
+  export const config: {
+    host: string;
+    port: number;
+  };
+}
+\\\`\\\`\\\`
+
+\\\`\\\`\\\`ts
+// usage
+import { doThing } from 'my-lib';  // now typed
+\\\`\\\`\\\`
+
+tsconfig.json needs to include the file:
+\\\`\\\`\\\`json
+{
+  "include": ["src/**/*", "types/**/*.d.ts"]
+}
+\\\`\\\`\\\`
+
+**2. Quick-and-dirty:**
+\\\`\\\`\\\`ts
+// types/shims.d.ts
+declare module 'untyped-lib';  // treats everything as 'any'
+\\\`\\\`\\\`
+
+Fast unblock, less safety.
+
+**3. Global types:**
+\\\`\\\`\\\`ts
+// globals.d.ts
+declare global {
+  interface Window {
+    myLibrary: {
+      version: string;
+      init(): void;
+    };
+  }
+
+  const __BUILD_DATE__: string;  // injected by bundler
+}
+
+export {};  // makes this a module
+\\\`\\\`\\\`
+
+\\\`\\\`\\\`ts
+window.myLibrary.init();  // typed
+console.log(__BUILD_DATE__);  // typed
+\\\`\\\`\\\`
+
+**4. Non-code imports (CSS modules, images):**
+\\\`\\\`\\\`ts
+// types/modules.d.ts
+declare module '*.module.css' {
+  const classes: Record<string, string>;
+  export default classes;
+}
+
+declare module '*.svg' {
+  const url: string;
+  export default url;
+}
+
+declare module '*.png' { const url: string; export default url; }
+\\\`\\\`\\\`
+
+\\\`\\\`\\\`ts
+import styles from './Button.module.css';  // styles: Record<string, string>
+import logoUrl from './logo.svg';           // logoUrl: string
+\\\`\\\`\\\`
+
+**Module augmentation — extend existing types:**
+
+Classic example — add \\\`user\\\` to Express Request:
+\\\`\\\`\\\`ts
+// types/express.d.ts
+import { User } from '../models/user';
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: User;
+    }
+  }
+}
+
+export {};
+\\\`\\\`\\\`
+
+\\\`\\\`\\\`ts
+app.use((req, res, next) => {
+  req.user = { id: 'u1', name: 'R' };  // typed!
+  next();
+});
+
+app.get('/me', (req, res) => {
+  res.json(req.user);  // typed
+});
+\\\`\\\`\\\`
+
+**Augmenting module declarations:**
+\\\`\\\`\\\`ts
+// types/augment.d.ts
+declare module 'express-serve-static-core' {
+  interface Request {
+    requestId: string;
+    rateLimit?: { remaining: number };
+  }
+}
+
+export {};
+\\\`\\\`\\\`
+
+**Declaration merging:**
+
+Multiple interfaces/classes with same name in same scope → merged.
+
+\\\`\\\`\\\`ts
+// file1.ts
+interface User {
+  id: string;
+  name: string;
+}
+
+// file2.ts
+interface User {
+  email: string;
+}
+
+// Result: User = { id: string; name: string; email: string }
+\\\`\\\`\\\`
+
+Used by libraries (DOM lib, React) + augmentation patterns.
+
+**Namespace merging:**
+\\\`\\\`\\\`ts
+namespace Animals {
+  export class Dog {}
+}
+
+namespace Animals {
+  export class Cat {}
+}
+
+// Animals has both Dog and Cat
+\\\`\\\`\\\`
+
+**Class + namespace merging:**
+\\\`\\\`\\\`ts
+class Album {}
+namespace Album {
+  export const BEST = 'OK Computer';
+}
+
+new Album();     // class
+Album.BEST;      // namespace value
+\\\`\\\`\\\`
+
+**React component + static properties:**
+\\\`\\\`\\\`tsx
+interface ButtonProps { label: string; }
+function Button(props: ButtonProps) { return <button>{props.label}</button>; }
+
+namespace Button {
+  export const Icon = () => <span>ICN</span>;
+}
+
+<Button label="Click" />
+<Button.Icon />
+\\\`\\\`\\\`
+
+**Triple-slash directives (old):**
+
+\\\`\\\`\\\`ts
+/// <reference types="node" />
+/// <reference path="./other.d.ts" />
+\\\`\\\`\\\`
+
+Legacy. Modern: use \\\`types\\\` in tsconfig or just imports.
+
+**When to write .d.ts yourself:**
+
+1. **Untyped npm package** — write minimal ambient declaration.
+2. **Legacy JS code** in TS project — describe shape.
+3. **Globals** — \\\`window.X\\\`, build-time constants.
+4. **Asset imports** — CSS, images in build tooling.
+5. **Augmenting libraries** — adding fields to Express.Request, extending global types.
+
+**Common mistakes:**
+
+**1. Not including .d.ts in tsconfig:**
+Must be under \\\`include\\\` glob.
+
+**2. Augmenting without \\\`export {}\\\`:**
+Without export, file is script (not module); augmentation doesn't scope correctly.
+
+**3. Over-ambient declarations:**
+\\\`\\\`\\\`ts
+declare module 'everything';  // loses all type safety
+\\\`\\\`\\\`
+
+**4. Mismatched types in augmentation:**
+\\\`\\\`\\\`ts
+// augmenting Express.Request with incompatible type → confusion later
+\\\`\\\`\\\`
+
+**Interview answer:**
+"\\\`.d.ts\\\` files type declarations without implementation — TS uses for checking, JS runs. Three main uses: @types packages (DefinitelyTyped community types for untyped libraries like @types/node, @types/lodash — TS auto-discovers from node_modules/@types), self-shipped library types (modern packages include own .d.ts via package.json \\\`types\\\` field — React, Vue), custom declarations for own code. Writing own .d.ts: untyped library → \\\`declare module 'lib' { export function ... }\\\`, globals → \\\`declare global { interface Window { ... } }\\\`, non-code imports → \\\`declare module '*.module.css' { ... }\\\`. Module augmentation extends existing types without forking (classic: adding req.user to Express.Request — \\\`declare global { namespace Express { interface Request { user?: User } } }\\\`). Declaration merging — same-name interfaces/namespaces combine across files/libraries (foundation of DOM lib, used by augmentation). Common pitfalls: forgetting \\\`export {}\\\` in augmentation files, not including .d.ts in tsconfig include, over-ambient \\\`declare module 'everything'\\\` loses safety."`,
+    example: `// Custom .d.ts files in a project
+
+// types/global.d.ts — globals + build constants
+declare global {
+  interface Window {
+    analytics: {
+      track(event: string, data?: Record<string, unknown>): void;
+      identify(userId: string): void;
+    };
+  }
+
+  // Injected by bundler
+  const __APP_VERSION__: string;
+  const __BUILD_DATE__: string;
+
+  // Node env
+  namespace NodeJS {
+    interface ProcessEnv {
+      DATABASE_URL: string;
+      JWT_SECRET: string;
+      NODE_ENV: 'development' | 'production' | 'test';
+    }
+  }
+}
+
+export {};  // makes this a module
+
+// types/css-modules.d.ts
+declare module '*.module.css' {
+  const classes: Record<string, string>;
+  export default classes;
+}
+declare module '*.module.scss' {
+  const classes: Record<string, string>;
+  export default classes;
+}
+
+// types/images.d.ts
+declare module '*.svg' { const url: string; export default url; }
+declare module '*.png' { const url: string; export default url; }
+declare module '*.jpg' { const url: string; export default url; }
+
+// types/express.d.ts — augment Express.Request
+import { User } from '../src/models/user';
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: User;
+      requestId: string;
+      startTime: number;
+    }
+  }
+}
+
+export {};
+
+// types/untyped-lib.d.ts — quick ambient module
+declare module 'cool-untyped-lib' {
+  export interface Options {
+    timeout?: number;
+    retries?: number;
+  }
+  export function initialize(opts?: Options): Promise<void>;
+  export const version: string;
+}
+
+// Usage
+import { initialize } from 'cool-untyped-lib';  // typed
+import styles from './Button.module.css';       // typed as Record<string, string>
+import logoUrl from './logo.svg';                // typed as string
+
+app.use((req, res, next) => {
+  req.user = { id: 'u1', email: 'r@x.com' };  // typed thanks to augmentation
+  req.requestId = crypto.randomUUID();
+  next();
+});
+
+console.log(process.env.DATABASE_URL);  // typed as string
+console.log(window.analytics);  // typed
+console.log(__APP_VERSION__);  // typed as string
+
+// tsconfig.json must include:
+// "include": ["src/**/*", "types/**/*.d.ts"]`,
+  },
+  {
+    question: "Strict mode options — strictNullChecks, noImplicitAny, noUncheckedIndexedAccess",
+    difficulty: 'Medium',
+    answer: `tsconfig.json's \`"strict": true\` enables a cluster of stricter checks: **noImplicitAny** (errors when TS would infer \`any\`), **strictNullChecks** (null/undefined not assignable to other types without explicit union), **strictFunctionTypes** (contravariant parameter checking), **strictPropertyInitialization** (class fields must be initialized), **strictBindCallApply**, **alwaysStrict** (emits \`"use strict"\`), **useUnknownInCatchVariables** (catch params as unknown). Additional non-strict but valuable: **noUncheckedIndexedAccess** (array/object index access includes undefined), **exactOptionalPropertyTypes** (distinguishes missing property vs undefined value), **noImplicitOverride** (must mark overriding methods). Turn on strict for new projects; migrate legacy incrementally by enabling one option at a time.`,
+    hinglish: `TS strict mode = modern codebases ka baseline. Options samajhna + migration strategy.
+
+**\\\`"strict": true\\\` ka bundle:**
+
+\\\`\\\`\\\`json
+{
+  "compilerOptions": {
+    "strict": true
+    // Equivalent to turning on:
+    // noImplicitAny: true
+    // strictNullChecks: true
+    // strictFunctionTypes: true
+    // strictBindCallApply: true
+    // strictPropertyInitialization: true
+    // noImplicitThis: true
+    // alwaysStrict: true
+    // useUnknownInCatchVariables: true
+  }
+}
+\\\`\\\`\\\`
+
+Har option alag se bhi set kar sakte — \\\`strict\\\` shortcut.
+
+**1. noImplicitAny:**
+
+\\\`\\\`\\\`ts
+// Without strict:
+function greet(name) {  // name: any (implicit)
+  return 'hi ' + name;
+}
+
+// With noImplicitAny:
+function greet(name) {  // ✗ Error — implicit any
+  return 'hi ' + name;
+}
+
+// Fix:
+function greet(name: string) { return 'hi ' + name; }
+\\\`\\\`\\\`
+
+Forces explicit types at function boundaries. Catches most type-safety holes.
+
+**2. strictNullChecks — most impactful:**
+
+\\\`\\\`\\\`ts
+// Without:
+function getUser(id: string): User {
+  const user = findById(id);  // may return undefined
+  return user;  // ok to TS — null/undefined assignable to anything
+}
+
+getUser('x').name;  // may crash at runtime
+
+// With strictNullChecks:
+function getUser(id: string): User {
+  const user = findById(id);  // User | undefined
+  return user;  // ✗ Error
+}
+
+// Fix: narrow or return union
+function getUser(id: string): User | undefined {
+  return findById(id);
+}
+
+// Or narrow:
+function getUserOrThrow(id: string): User {
+  const user = findById(id);
+  if (!user) throw new Error('not found');
+  return user;
+}
+\\\`\\\`\\\`
+
+Huge safety win. Prevents most "cannot read property X of undefined" runtime errors.
+
+**3. strictFunctionTypes — contravariance:**
+
+\\\`\\\`\\\`ts
+type Handler<T> = (arg: T) => void;
+
+let animalHandler: Handler<Animal>;
+let dogHandler: Handler<Dog>;  // Dog extends Animal
+
+// Without strictFunctionTypes:
+animalHandler = dogHandler;  // ✓ ALLOWED but unsafe — animalHandler may be called with Cat
+
+// With strictFunctionTypes:
+animalHandler = dogHandler;  // ✗ Error — proper contravariance
+\\\`\\\`\\\`
+
+Catches rare but real bugs around callback assignment.
+
+**4. strictPropertyInitialization:**
+
+\\\`\\\`\\\`ts
+class User {
+  id: string;  // ✗ Error — not initialized
+  name: string;  // ✗ Error
+}
+
+// Fixes:
+class User {
+  id: string = '';         // default value
+  name!: string;           // definite assignment (!)  — use carefully
+  // OR:
+  constructor(public id: string, public name: string) {}  // parameter properties
+}
+\\\`\\\`\\\`
+
+**5. useUnknownInCatchVariables (TS 4.4+):**
+
+\\\`\\\`\\\`ts
+try { ... } catch (e) {
+  // Pre-4.4: e: any
+  // Strict/4.4+: e: unknown
+  e.message;  // ✗ Error — must narrow
+}
+
+// Fix:
+try { ... } catch (e) {
+  if (e instanceof Error) console.log(e.message);
+}
+\\\`\\\`\\\`
+
+**Non-strict but valuable:**
+
+**noUncheckedIndexedAccess:**
+
+\\\`\\\`\\\`ts
+const items: string[] = ['a', 'b'];
+items[0];  // without: string; with: string | undefined
+items[5];  // without: string (lies!); with: undefined
+\\\`\\\`\\\`
+
+\\\`\\\`\\\`ts
+const map: Record<string, number> = {};
+map['key'];  // without: number; with: number | undefined
+\\\`\\\`\\\`
+
+Catches many "undefined slipped through" bugs. Forces explicit handling.
+
+Downside: lots of \\\`?.\\\` or non-null assertions.
+
+**exactOptionalPropertyTypes:**
+
+\\\`\\\`\\\`ts
+interface User {
+  name?: string;  // means: may be missing
+}
+
+// Without exactOptional:
+const u: User = { name: undefined };  // ✓ allowed
+
+// With exactOptional:
+const u: User = { name: undefined };  // ✗ Error — name is optional (may be missing), not "may be undefined"
+const u: User = {};                   // ✓ ok (missing)
+const u: User = { name: 'R' };        // ✓ ok (present)
+\\\`\\\`\\\`
+
+Distinguishes "missing" from "explicitly undefined." Rare but matters for careful APIs.
+
+**noImplicitOverride:**
+
+\\\`\\\`\\\`ts
+class Parent {
+  greet() { return 'hi'; }
+}
+
+class Child extends Parent {
+  greet() { return 'hey'; }  // overriding — but no indication
+}
+
+// With noImplicitOverride:
+class Child extends Parent {
+  override greet() { return 'hey'; }  // must mark
+}
+
+// Prevents accidental override when parent method renamed:
+class Parent {
+  greet() { return 'hi'; }  // renamed to say_hi later
+}
+
+class Child extends Parent {
+  override greet() { return 'hey'; }  // ✗ Error — greet no longer in parent
+}
+\\\`\\\`\\\`
+
+**Other strict-adjacent options:**
+
+- **noFallthroughCasesInSwitch**: missing break warning.
+- **noUnusedLocals / noUnusedParameters**: dead code.
+- **noImplicitReturns**: all code paths must return.
+
+**Migration strategy — legacy JS → strict TS:**
+
+**Phase 1:**
+\\\`\\\`\\\`json
+{
+  "allowJs": true,
+  "strict": false,
+  "noImplicitAny": false
+}
+\\\`\\\`\\\`
+Compile everything, no strictness.
+
+**Phase 2:**
+Rename .js → .ts incrementally. Fix critical errors.
+
+**Phase 3:**
+Enable noImplicitAny. Fix new errors.
+
+**Phase 4:**
+Enable strictNullChecks (big project, big changes). Null/undefined handling everywhere.
+
+**Phase 5:**
+Enable remaining strict options.
+
+**Phase 6:**
+noUncheckedIndexedAccess (if team willing).
+
+**Per-file opt-in:**
+
+\\\`\\\`\\\`ts
+// @ts-strict-ignore
+// legacy file
+\\\`\\\`\\\`
+
+Or exclude in tsconfig per path.
+
+**Recommended for new projects:**
+
+\\\`\\\`\\\`json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  }
+}
+\\\`\\\`\\\`
+
+Modern baseline.
+
+**Interview answer:**
+"\\\`strict: true\\\` bundle enables: noImplicitAny (no implicit any inference — function params must be typed), strictNullChecks (null/undefined not assignable without explicit union — biggest safety win, prevents 'cannot read property X of undefined' bugs), strictFunctionTypes (proper contravariance callback assignment), strictPropertyInitialization (class fields must initialize or ! or constructor), useUnknownInCatchVariables (catch param unknown, narrow before use), alwaysStrict, noImplicitThis, strictBindCallApply. Non-strict but valuable: noUncheckedIndexedAccess (array/object index returns T | undefined — catches 'slipped through' bugs), exactOptionalPropertyTypes (distinguishes missing property vs explicit undefined), noImplicitOverride (\\\`override\\\` keyword required). Migration legacy JS→strict phased: allowJs + strict false → rename .ts incrementally → noImplicitAny → strictNullChecks (big migration) → remaining → noUncheckedIndexedAccess. Modern projects: strict + all non-strict safety options + bundler moduleResolution + skipLibCheck."`,
+    example: `// tsconfig.json — modern strict baseline
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "skipLibCheck": true,
+    "incremental": true,
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+
+    "paths": {
+      "@/*": ["./src/*"],
+      "@utils/*": ["./src/utils/*"]
+    },
+
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": ["src/**/*", "types/**/*.d.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+}
+
+// Code that strict mode catches:
+
+// strictNullChecks catches:
+function getFirst<T>(arr: T[]): T {
+  return arr[0];  // ✗ with noUncheckedIndexedAccess: T | undefined
+}
+
+// Fix:
+function getFirst<T>(arr: T[]): T | undefined { return arr[0]; }
+function getFirstOrThrow<T>(arr: T[]): T {
+  if (arr.length === 0) throw new Error('empty');
+  return arr[0]!;  // safe here because of check above
+}
+
+// strictPropertyInitialization catches:
+class ServiceBad {
+  private db: Database;  // ✗ not initialized
+}
+
+class ServiceGood {
+  private db: Database;
+  constructor(db: Database) {
+    this.db = db;
+  }
+}
+
+// useUnknownInCatchVariables catches:
+try { ... } catch (e) {
+  console.log(e.message);  // ✗ e is unknown
+}
+
+// Fix:
+try { ... } catch (e) {
+  const msg = e instanceof Error ? e.message : String(e);
+  console.log(msg);
+}
+
+// exactOptionalPropertyTypes catches:
+interface Options { timeout?: number; }
+const opts: Options = { timeout: undefined };  // ✗ with exactOptional
+
+// Fix: omit property or use explicit union
+interface Options { timeout?: number | undefined; }  // if you want to allow undefined`,
+  },
+  {
+    question: "ReadonlyArray, Readonly<T>, deep vs shallow immutability",
+    difficulty: 'Medium',
+    answer: `**readonly** prevents reassignment of a property reference but doesn't make nested objects immutable — it's shallow. **ReadonlyArray<T>** (or \`readonly T[]\`) prevents mutation methods like push/pop/splice; also only shallow (array itself frozen, but element objects mutable). **Readonly<T>** utility type makes all properties of an object readonly. For deep immutability, use recursive \`DeepReadonly<T>\` types, or rely on \`Object.freeze\` + \`as const\` at runtime. In practice, shallow readonly often enough — combined with immutable-update patterns (spread for copies) — to prevent accidental mutation without complex type machinery. Libraries like Immer let you "mutate" a draft with the result being a new immutable object.`,
+    hinglish: `TypeScript me immutability — readonly types ka layered approach.
+
+**readonly keyword — shallow:**
+
+\\\`\\\`\\\`ts
+interface User {
+  readonly id: string;
+  name: string;
+  readonly settings: { theme: string };
+}
+
+const u: User = { id: 'u1', name: 'R', settings: { theme: 'dark' } };
+
+u.id = 'u2';              // ✗ Error — readonly
+u.name = 'S';             // ✓ ok (not readonly)
+u.settings = { theme: 'light' };  // ✗ Error (reference readonly)
+u.settings.theme = 'light';        // ✓ ALLOWED (shallow — inner mutable!)
+\\\`\\\`\\\`
+
+\\\`readonly\\\` blocks assignment to the property; doesn't make nested objects immutable.
+
+**ReadonlyArray / readonly T[]:**
+
+\\\`\\\`\\\`ts
+const nums: ReadonlyArray<number> = [1, 2, 3];
+// Equivalent:
+const nums: readonly number[] = [1, 2, 3];
+
+nums.push(4);       // ✗ Error
+nums[0] = 10;       // ✗ Error
+nums.sort();        // ✗ Error (mutates)
+
+// Allowed non-mutating:
+const doubled = nums.map(n => n * 2);
+const filtered = nums.filter(n => n > 1);
+const length = nums.length;
+\\\`\\\`\\\`
+
+Mutating methods removed from type. Non-mutating still available.
+
+**Still shallow:**
+\\\`\\\`\\\`ts
+const items: readonly { name: string }[] = [{ name: 'a' }];
+items.push(...);      // ✗ Error
+items[0].name = 'b';  // ✓ ALLOWED (inner object mutable)
+\\\`\\\`\\\`
+
+**Readonly<T> utility:**
+
+\\\`\\\`\\\`ts
+interface Point { x: number; y: number; }
+
+type RP = Readonly<Point>;
+// { readonly x: number; readonly y: number }
+
+const p: RP = { x: 1, y: 2 };
+p.x = 10;  // ✗ Error
+\\\`\\\`\\\`
+
+Applies \\\`readonly\\\` to all top-level props. Still shallow — nested objects not touched.
+
+**DeepReadonly — custom:**
+
+\\\`\\\`\\\`ts
+type DeepReadonly<T> = {
+  readonly [K in keyof T]: T[K] extends object
+    ? DeepReadonly<T[K]>
+    : T[K];
+};
+
+interface User {
+  id: string;
+  profile: {
+    name: string;
+    address: { city: string };
+  };
+  tags: string[];
+}
+
+type FrozenUser = DeepReadonly<User>;
+
+const u: FrozenUser = {
+  id: 'u1',
+  profile: { name: 'R', address: { city: 'Delhi' } },
+  tags: ['dev'],
+};
+
+u.id = 'u2';                        // ✗ Error
+u.profile.name = 'S';               // ✗ Error (deep)
+u.profile.address.city = 'Mumbai';  // ✗ Error (deep)
+u.tags.push('senior');              // ✗ Error (deep)
+\\\`\\\`\\\`
+
+Recursive mapped type — all levels readonly.
+
+**Note:** more complex type (handles functions, arrays, Maps, Sets, Dates). Robust versions in utility-types npm package.
+
+**Runtime vs compile-time:**
+
+TS \\\`readonly\\\` compile-time only:
+\\\`\\\`\\\`ts
+const u = { id: 'u1' } as Readonly<{ id: string }>;
+(u as any).id = 'u2';  // mutates at runtime
+\\\`\\\`\\\`
+
+For runtime: \\\`Object.freeze\\\`:
+\\\`\\\`\\\`ts
+const config = Object.freeze({ port: 3000 });
+config.port = 5000;  // silently fails (or throws in strict mode)
+\\\`\\\`\\\`
+
+Still shallow by default. Deep freeze:
+\\\`\\\`\\\`ts
+function deepFreeze<T>(obj: T): T {
+  Object.getOwnPropertyNames(obj).forEach((prop) => {
+    const value = (obj as any)[prop];
+    if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+      deepFreeze(value);
+    }
+  });
+  return Object.freeze(obj);
+}
+\\\`\\\`\\\`
+
+**as const — deep readonly at compile-time:**
+
+\\\`\\\`\\\`ts
+const config = {
+  port: 3000,
+  endpoints: {
+    users: '/users',
+    orders: '/orders',
+  },
+  features: ['a', 'b', 'c'],
+} as const;
+
+// All deeply readonly at compile time
+config.port = 5000;             // ✗ Error
+config.endpoints.users = '/x';  // ✗ Error
+config.features.push('d');      // ✗ Error
+\\\`\\\`\\\`
+
+Perfect for compile-time config.
+
+**Immutable update patterns:**
+
+Create new objects instead of mutating:
+\\\`\\\`\\\`ts
+// Mutation (bad for shared state)
+state.user.name = 'New';
+
+// Immutable update
+const newState = {
+  ...state,
+  user: { ...state.user, name: 'New' },
+};
+\\\`\\\`\\\`
+
+For arrays:
+\\\`\\\`\\\`ts
+// Mutation
+arr.push(item);
+arr.splice(2, 1);
+
+// Immutable
+const newArr = [...arr, item];
+const removed = arr.filter((_, i) => i !== 2);
+const updated = arr.map((x, i) => i === 2 ? { ...x, done: true } : x);
+\\\`\\\`\\\`
+
+**Immer — "mutate" draft, get immutable result:**
+
+\\\`\\\`\\\`ts
+import produce from 'immer';
+
+const newState = produce(state, (draft) => {
+  draft.user.name = 'New';       // mutation-like on draft
+  draft.tags.push('new');
+  draft.scores[0] += 1;
+});
+// newState is new immutable object; state unchanged
+\\\`\\\`\\\`
+
+Immer handles the deep copy for you. Great in Redux Toolkit, React state.
+
+**When to use what:**
+
+| Need | Tool |
+|------|------|
+| Prevent reassignment, shallow | \\\`readonly\\\` on field |
+| Prevent array mutation, shallow | \\\`readonly T[]\\\` / \\\`ReadonlyArray<T>\\\` |
+| Prevent all top-level props reassign | \\\`Readonly<T>\\\` |
+| Deep compile-time immutability | \\\`DeepReadonly<T>\\\` or \\\`as const\\\` |
+| Runtime shallow freeze | \\\`Object.freeze\\\` |
+| Runtime deep freeze | custom \\\`deepFreeze\\\` |
+| Immutable state updates | spread syntax or Immer |
+
+**In function signatures:**
+
+Readonly for inputs → signal no-mutation contract:
+\\\`\\\`\\\`ts
+function sum(nums: readonly number[]): number {
+  return nums.reduce((a, b) => a + b, 0);
+}
+
+function sortNums(nums: number[]): number[] {
+  return nums.sort();  // mutates!
+}
+
+function safeSort(nums: readonly number[]): number[] {
+  return [...nums].sort();  // copy first
+}
+\\\`\\\`\\\`
+
+Make it obvious whether function mutates.
+
+**Interview answer:**
+"\\\`readonly\\\` shallow — property reference can't reassign, but nested objects mutable. ReadonlyArray/readonly T[] removes push/pop/splice but inner objects still mutable. Readonly<T> utility applies readonly to top-level props only. For deep: custom DeepReadonly recursive mapped type (robust utility-types npm package), or \\\`as const\\\` for compile-time constants (deeply readonly). TS readonly compile-time only — cast as any bypasses at runtime. Runtime: Object.freeze (shallow) or deepFreeze helper. Immutable updates via spread syntax or Immer (mutate-like draft → new immutable). In function signatures: \\\`readonly T[]\\\` params signal no-mutation contract — \\\`sort()\\\` disallowed, forces \\\`[...nums].sort()\\\`. Decision: readonly for simple fields, as const for typed configs, Immer for complex nested state (Redux Toolkit default), deepFreeze for runtime safety."`,
+    example: `// Immutability layers
+
+// 1. Shallow readonly
+interface ApiClient {
+  readonly baseUrl: string;      // can't reassign
+  readonly defaultHeaders: Record<string, string>;  // ref readonly, content not
+  timeout: number;               // mutable
+}
+
+// 2. Readonly utility
+type ReadOnlyUser = Readonly<{ id: string; name: string }>;
+// { readonly id: string; readonly name: string }
+
+// 3. DeepReadonly (recursive)
+type DeepReadonly<T> = {
+  readonly [K in keyof T]: T[K] extends (infer U)[] ? ReadonlyArray<DeepReadonly<U>>
+    : T[K] extends object ? DeepReadonly<T[K]>
+    : T[K];
+};
+
+interface AppState {
+  user: { name: string; prefs: { theme: 'light' | 'dark' } };
+  todos: { id: string; done: boolean }[];
+}
+
+type FrozenState = DeepReadonly<AppState>;
+
+const state: FrozenState = {
+  user: { name: 'R', prefs: { theme: 'dark' } },
+  todos: [{ id: '1', done: false }],
+};
+
+// All deeply readonly:
+// state.user.name = 'S';           // ✗
+// state.user.prefs.theme = 'light';// ✗
+// state.todos.push(...);           // ✗
+// state.todos[0].done = true;      // ✗
+
+// 4. as const — compile-time deep immutable
+const APP_CONFIG = {
+  api: { url: 'https://api.com', version: 'v1' },
+  features: ['a', 'b', 'c'],
+  limits: { maxRetries: 3, timeout: 30000 },
+} as const;
+
+// All nested + arrays readonly
+
+// 5. Immutable update patterns
+function updateUser(state: FrozenState, newName: string): FrozenState {
+  return {
+    ...state,
+    user: { ...state.user, name: newName },
+  };
+}
+
+function toggleTodo(state: FrozenState, todoId: string): FrozenState {
+  return {
+    ...state,
+    todos: state.todos.map(t =>
+      t.id === todoId ? { ...t, done: !t.done } : t
+    ),
+  };
+}
+
+// 6. Function signature — readonly input contract
+function sumSafe(nums: readonly number[]): number {
+  return nums.reduce((a, b) => a + b, 0);
+  // Can't mutate; forces immutable usage
+}
+
+function sortedCopy<T>(arr: readonly T[], compareFn: (a: T, b: T) => number): T[] {
+  return [...arr].sort(compareFn);  // copy, then sort
+}
+
+// 7. Immer for complex updates (library)
+import produce from 'immer';
+
+function addTodo(state: FrozenState, todo: { id: string; done: boolean }): FrozenState {
+  return produce(state, (draft) => {
+    draft.todos.push(todo);  // "mutate" the draft — produces new immutable
+  });
+}
+
+// 8. Runtime deep freeze
+function deepFreeze<T>(obj: T): T {
+  if (obj && typeof obj === 'object' && !Object.isFrozen(obj)) {
+    Object.getOwnPropertyNames(obj).forEach((key) => {
+      deepFreeze((obj as any)[key]);
+    });
+    Object.freeze(obj);
+  }
+  return obj;
+}
+
+const immutableConfig = deepFreeze({ api: { url: 'x' }, features: ['a'] });`,
+  },
+  {
+    question: "JS → TS migration strategy, Babel vs tsc, build tooling",
+    difficulty: 'Hard',
+    answer: `**Migration strategy** (incremental, not big-bang): (1) Configure \`allowJs: true\` + \`noEmit: true\` — TS checks JS without compiling. (2) Add \`// @ts-check\` to selected .js files + JSDoc types. (3) Rename .js→.ts gradually, fix new errors. (4) Start permissive (\`strict: false\`) → enable \`noImplicitAny\` → \`strictNullChecks\` (biggest jump) → remaining strict options. (5) Delete \`any\` as you go. **Babel vs tsc**: tsc both type-checks and transpiles; Babel only transpiles (strips types without checking). Modern setup often uses Babel/esbuild/SWC for fast transpilation + separate tsc run for type checking (two tools, two jobs). Vite/Next.js/Create React App use this split. Use tsc alone when you need declaration file (.d.ts) emission for a published library.`,
+    hinglish: `TS adoption real-world me migration + tooling decisions se shuru hota hai.
+
+**Migration strategy — incremental:**
+
+**Phase 0 — Audit:**
+- How many .js files?
+- Any existing JSDoc types?
+- Which dependencies lack types? (\\\`@types/...\\\` available?)
+- CI constraints?
+
+**Phase 1 — Setup without breaking:**
+
+\\\`\\\`\\\`json
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": false,
+    "target": "ES2020",
+    "esModuleInterop": true,
+    "moduleResolution": "node"
+  },
+  "include": ["src/**/*"]
+}
+\\\`\\\`\\\`
+
+TS acknowledges JS, doesn't force checking. CI unchanged. Build still runs via existing tools.
+
+**Phase 2 — Opt-in file checking:**
+
+Add \\\`// @ts-check\\\` to high-value files:
+\\\`\\\`\\\`js
+// @ts-check
+
+/**
+ * @param {string} name
+ * @param {number} age
+ * @returns {string}
+ */
+function greet(name, age) {
+  return \\\`Hi \\\${name}, age \\\${age}\\\`;
+}
+\\\`\\\`\\\`
+
+JSDoc types + \\\`@ts-check\\\` = type checking in .js. No file rename needed.
+
+**Phase 3 — Rename key files:**
+
+Start with "leaf" files (few imports):
+- \\\`utils.js\\\` → \\\`utils.ts\\\`
+- \\\`types/common.js\\\` → \\\`types/common.ts\\\`
+
+Avoid touching heavy-import files first — cascading errors.
+
+**Phase 4 — Fix new errors:**
+
+Common patterns:
+\\\`\\\`\\\`ts
+// Untyped library — quick shim
+declare module 'untyped-lib';  // treats as any
+
+// JSON import — enable:
+// tsconfig: "resolveJsonModule": true
+import config from './config.json';
+
+// Default import issues (CommonJS compat):
+// enable: "esModuleInterop": true, "allowSyntheticDefaultImports": true
+\\\`\\\`\\\`
+
+**Phase 5 — Gradual strict:**
+
+\\\`\\\`\\\`json
+{
+  "noImplicitAny": true
+}
+\\\`\\\`\\\`
+
+Fix new errors (typed function params).
+
+\\\`\\\`\\\`json
+{
+  "strictNullChecks": true
+}
+\\\`\\\`\\\`
+
+BIGGEST change. All code suddenly null-aware. Expect lots of errors. Fix critical paths.
+
+Then enable remaining strict options one by one.
+
+**Phase 6 — Remove any:**
+
+\\\`\\\`\\\`bash
+grep -r ": any" src/ | wc -l  # track progress
+\\\`\\\`\\\`
+
+Replace \\\`any\\\` with real types, \\\`unknown\\\`, or generics.
+
+**Phase 7 — Enable \\\`strict: true\\\` + bonus options:**
+
+\\\`\\\`\\\`json
+{
+  "strict": true,
+  "noUncheckedIndexedAccess": true,
+  "exactOptionalPropertyTypes": true
+}
+\\\`\\\`\\\`
+
+**Per-file opt-out (temporary):**
+
+\\\`\\\`\\\`ts
+// @ts-nocheck
+// ... rest of file not checked
+\\\`\\\`\\\`
+
+Or:
+\\\`\\\`\\\`ts
+// @ts-expect-error - fix this later
+const x: number = 'string';
+\\\`\\\`\\\`
+
+Track with lint rule later.
+
+**Babel vs tsc — the big question:**
+
+**tsc (TypeScript Compiler):**
+- Type checks + transpiles to JS.
+- Can emit .d.ts files.
+- Slower (does more work).
+- Single tool.
+
+**Babel:**
+- Only transpiles — **does not type check**.
+- Strips TS syntax.
+- Fast.
+- Rich plugin ecosystem (legacy decorators, JSX, polyfills).
+- No .d.ts emission.
+
+**Modern consensus — split roles:**
+
+\\\`\\\`\\\`
+Babel/esbuild/SWC:  Fast transpilation (build/dev server)
+tsc --noEmit:        Type checking (CI, pre-commit)
+\\\`\\\`\\\`
+
+Example tooling:
+- **Vite**: esbuild for transpile + separate \\\`vue-tsc\\\` / \\\`tsc\\\` run for checks.
+- **Next.js**: SWC transpiler + optional TS checking.
+- **Create React App**: Babel transpile + separate tsc.
+- **Webpack**: Babel/ts-loader + ForkTsCheckerWebpackPlugin.
+
+Why split?
+- Transpile: fast (esbuild 10-100x faster than tsc).
+- Type check: thorough (only tsc does real checking).
+- Both run independently.
+
+**tsc alone when:**
+- Publishing library with .d.ts files.
+- Want single tool (small projects).
+- Custom plugin needs (less common).
+
+**Monorepo considerations:**
+
+**Project references:**
+\\\`\\\`\\\`json
+// root tsconfig.json
+{
+  "references": [
+    { "path": "./packages/shared" },
+    { "path": "./packages/web" },
+    { "path": "./packages/api" }
+  ]
+}
+\\\`\\\`\\\`
+
+Incremental builds, package dependency tracking.
+
+**Build tools comparison:**
+
+| Tool | Transpile | Type check | Speed | d.ts |
+|------|-----------|------------|-------|------|
+| tsc | ✓ | ✓ | Slow | ✓ |
+| Babel | ✓ | ✗ | Fast | ✗ |
+| esbuild | ✓ | ✗ | Very fast | ✗ |
+| SWC | ✓ | ✗ | Very fast | ✗ |
+| Vite | esbuild + Rollup | via plugin | Fast | via plugin |
+
+**Package.json scripts (typical):**
+
+\\\`\\\`\\\`json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest"
+  }
+}
+\\\`\\\`\\\`
+
+Build order: typecheck first → bundle (fast).
+
+**Emitting .d.ts for libraries:**
+
+\\\`\\\`\\\`json
+{
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,  // tsc emits ONLY .d.ts, Vite does code
+    "declarationDir": "./dist/types"
+  }
+}
+\\\`\\\`\\\`
+
+Combined with Rollup/Vite for actual bundle.
+
+**Migration tips:**
+
+1. **Start with highest-value code:** critical logic, API boundaries.
+2. **Keep team unblocked:** small PRs, not "migration" branches.
+3. **Celebrate milestones:** "100 files migrated," "strict mode on."
+4. **Metrics:** error count, any count, percentage .ts files.
+5. **Don't bike-shed:** some files stay .js forever is fine.
+
+**Common mistakes:**
+
+**1. Turning on strict all at once:**
+Too many errors, team overwhelmed, migration stalls.
+
+**2. Over-typing:**
+\\\`\\\`\\\`ts
+const x: number = 1;  // inference works, redundant
+\\\`\\\`\\\`
+
+**3. any everywhere to silence errors:**
+Defeats purpose.
+
+**4. Mixing config:**
+Half strict, half not → inconsistent.
+
+**5. No CI gate:**
+TS errors accumulate.
+
+**Interview answer:**
+"JS→TS migration incremental: Phase 1 \\\`allowJs: true\\\` + \\\`noEmit\\\`, TS acknowledges JS without breaking build. Phase 2 \\\`// @ts-check\\\` + JSDoc types in high-value .js files. Phase 3 rename leaf files .js→.ts gradually (few imports first, avoid cascade). Phase 4 fix errors (declare module for untyped libs, enable esModuleInterop/resolveJsonModule). Phase 5 enable noImplicitAny → strictNullChecks (BIG change, null-aware everywhere) → remaining strict. Phase 6 remove any usage. Phase 7 full strict + noUncheckedIndexedAccess. Per-file opt-out \\\`@ts-nocheck\\\` / \\\`@ts-expect-error\\\` temporary. Babel vs tsc: tsc transpiles + type-checks + emits .d.ts (slower). Babel only transpiles (strips TS, no checking). Modern consensus split: esbuild/SWC/Babel fast transpile (10-100x faster) + \\\`tsc --noEmit\\\` separate type check CI. Vite, Next.js, CRA all use this split. tsc alone for publishing libraries needing .d.ts. Monorepo project references for incremental builds. Common mistakes: full strict all-at-once overwhelms, any to silence errors defeats purpose, no CI gate accumulates errors."`,
+    example: `// package.json — modern split-tool setup
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "build:lib": "tsc -p tsconfig.types.json && vite build",
+    "typecheck": "tsc --noEmit",
+    "typecheck:watch": "tsc --noEmit --watch",
+    "lint": "eslint src --ext .ts,.tsx",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0",
+    "vite": "^5.0.0",
+    "@vitejs/plugin-react": "^4.0.0",
+    "vitest": "^1.0.0"
+  }
+}
+
+// tsconfig.json — strict modern
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "noEmit": true,
+    "allowJs": true,
+
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*", "types/**/*.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}
+
+// tsconfig.types.json — for library .d.ts emission
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./dist/types"
+  }
+}
+
+// Migration helper — JSDoc with @ts-check (no rename needed)
+// @ts-check
+
+/**
+ * @typedef {Object} User
+ * @property {string} id
+ * @property {string} name
+ * @property {string} [email]
+ */
+
+/**
+ * @param {User} user
+ * @returns {string}
+ */
+function greet(user) {
+  return \`Hi \${user.name}\`;
+}
+
+// Gradual migration tracker script
+// scripts/ts-progress.js
+import fs from 'node:fs';
+import path from 'node:path';
+
+function count(dir) {
+  let ts = 0, js = 0, anyCount = 0;
+  for (const name of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, name.name);
+    if (name.isDirectory() && !['node_modules', 'dist'].includes(name.name)) {
+      const sub = count(full);
+      ts += sub.ts; js += sub.js; anyCount += sub.anyCount;
+    } else if (name.name.endsWith('.ts') || name.name.endsWith('.tsx')) {
+      ts++;
+      const content = fs.readFileSync(full, 'utf8');
+      anyCount += (content.match(/: any\\b/g) || []).length;
+    } else if (name.name.endsWith('.js') || name.name.endsWith('.jsx')) {
+      js++;
+    }
+  }
+  return { ts, js, anyCount };
+}
+
+const stats = count('./src');
+console.log(\`.ts: \${stats.ts}, .js: \${stats.js}, any usage: \${stats.anyCount}\`);
+console.log(\`TS adoption: \${((stats.ts / (stats.ts + stats.js)) * 100).toFixed(1)}%\`);`,
+  },
+
 ];

@@ -1,6 +1,7 @@
 export const node = [
   {
     question: "What is Node.js",
+    difficulty: 'Easy',
     answer: `Node.js is a JavaScript runtime built on Chrome's V8 engine that lets you run JavaScript on the server. It brought JavaScript out of the browser and into backend, CLI, scripting and build-tool territory.
 
 Two things make it distinctive:
@@ -327,6 +328,7 @@ Rust/C++ compiled to WebAssembly for CPU-heavy portions.
 
   {
     question: "Event loop in Node",
+    difficulty: 'Hard',
     answer: `Node's event loop, powered by libuv, processes callbacks in phases in a specific order on each iteration:
 
 1. Timers — expired setTimeout / setInterval callbacks.
@@ -675,6 +677,7 @@ All chained microtasks run before next phase.
 
   {
     question: "require vs import, CommonJS vs ESM in Node",
+    difficulty: 'Medium',
     answer: `Node historically used CommonJS (require, module.exports), which is synchronous and runtime-resolved. Modern Node supports ES Modules (import, export) which are statically analysed and asynchronous.
 
 Choosing between them in a project:
@@ -1080,6 +1083,7 @@ module.exports = { greet: (n) => 'Hi ' + n };`,
 
   {
     question: "Streams in Node",
+    difficulty: 'Hard',
     answer: `Streams are a way of processing data piece-by-piece rather than loading it all into memory at once. They are essential for handling large files, HTTP responses, logs and real-time pipelines.
 
 Four main types:
@@ -1598,6 +1602,7 @@ await pipeline(
 
   {
     question: "Error handling patterns",
+    difficulty: 'Medium',
     answer: `Node's traditional pattern was error-first callbacks — fn(err, data). Modern Node leans on Promises, async/await and the try/catch pattern.
 
 Three places errors leak if not handled:
@@ -2132,6 +2137,7 @@ main();`,
 
   {
     question: "Modules: core modules, npm packages, path",
+    difficulty: 'Medium',
     answer: `Node has three sources of modules:
 
 Core modules — built-in like fs, path, http, crypto, stream. Prefix with 'node:' (import fs from 'node:fs') to be explicit; this is the modern style.
@@ -2604,6 +2610,7 @@ const configPath = path.join(__dirname, 'config.json');`,
 
   {
     question: "fs module (sync, async, promises)",
+    difficulty: 'Medium',
     answer: `The fs module has three flavours:
 
 Synchronous — readFileSync, writeFileSync. Blocks the event loop. Fine for startup scripts and CLI tools, dangerous in servers.
@@ -3149,6 +3156,7 @@ await fs.writeFile('./out.json', JSON.stringify(parsed, null, 2));`,
 
   {
     question: "HTTP module and creating a server",
+    difficulty: 'Medium',
     answer: `Node ships a low-level http module you can use directly to build a server. In practice, most teams reach for Express (or Fastify, Koa) for routing and middleware, but it's useful to know the primitives.
 
 A server is an object that listens on a port and gets (req, res) for each request. req is an IncomingMessage (readable stream); res is a ServerResponse (writable stream). You set status code, headers, and write the body.
@@ -3598,6 +3606,7 @@ http.createServer((req, res) => {
 
   {
     question: "Environment variables and configuration",
+    difficulty: 'Medium',
     answer: `Configuration should come from the environment, not hard-coded, so the same code runs in dev, staging and prod with different settings.
 
 Load env vars from .env files in development using the dotenv package (or Node's native --env-file flag in Node 20+). In production, inject them via the host (Docker env, Kubernetes secrets, PaaS environment UI).
@@ -4083,6 +4092,7 @@ app.listen(env.PORT);`,
 
   {
     question: "Clustering, worker threads and child processes",
+    difficulty: 'Hard',
     answer: `Node is single-threaded by default, so a single process uses a single CPU core. Three ways to use more.
 
 Cluster — run multiple Node processes (workers) sharing the same port; the OS kernel load-balances incoming connections. Each worker has its own event loop. Good for horizontal use of all CPU cores in a server.
@@ -4608,6 +4618,7 @@ Fix: Long-lived worker process with task queue.
 
   {
     question: "Security basics in Node",
+    difficulty: 'Medium',
     answer: `A short, practical checklist:
 
 Keep Node and dependencies up to date. Run npm audit and renovate/dependabot. Avoid abandoned packages.

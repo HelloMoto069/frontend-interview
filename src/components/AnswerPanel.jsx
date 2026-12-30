@@ -1,6 +1,7 @@
 import React from 'react';
 import MarkdownText from './MarkdownText.jsx';
 import CodeBlock from './CodeBlock.jsx';
+import { getDifficulty } from '../App.jsx';
 
 export default function AnswerPanel({ item, categoryLabel }) {
   if (!item) {
@@ -10,10 +11,16 @@ export default function AnswerPanel({ item, categoryLabel }) {
       </div>
     );
   }
+  const diff = getDifficulty(item);
+  const diffClass = `diff-${diff.toLowerCase()}`;
+  const badgeClass = diff.toLowerCase();
   return (
-    <article className="answer-card">
+    <article className={`answer-card ${diffClass}`}>
       {categoryLabel && <div className="meta">{categoryLabel}</div>}
-      <h3 className="q">{item.question}</h3>
+      <h3 className="q">
+        {item.question}
+        <span className={`diff-badge ${badgeClass}`}>{diff}</span>
+      </h3>
 
       <div className="answer-block">
         <h4>Interview Answer (English)</h4>

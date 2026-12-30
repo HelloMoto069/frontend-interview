@@ -1,6 +1,7 @@
 export const zustand = [
   {
     question: "What is Zustand",
+    difficulty: 'Easy',
     answer: `Zustand is a small, unopinionated state management library for React — "bear-y simple state", created by the poimandres team. It is around 1 KB minzipped.
 
 Key ideas:
@@ -349,6 +350,7 @@ const useStore = create((set) => ({
 
   {
     question: "Basic store, selectors and actions",
+    difficulty: 'Medium',
     answer: `A Zustand store is created with create((set, get) => ({ ...state, ...actions })). You return an object containing both state and action functions. Actions use set() to update state and get() to read it.
 
 In components, you read state with the hook returned by create. Pass a selector to subscribe only to the piece you need — this is the key to avoiding unnecessary re-renders. If you don't pass a selector, you subscribe to the whole store and re-render on any change.
@@ -734,6 +736,7 @@ function Counter() {
 
   {
     question: "Selective subscriptions and performance",
+    difficulty: 'Hard',
     answer: `Zustand's secret sauce is that components opt in to the minimum state they need. If a component selects (s) => s.count, it re-renders only when count changes by reference.
 
 Pitfall: returning a new object from your selector re-renders on every store update because the reference is new. Use useShallow (or a custom equality check) to compare values instead of references.
@@ -1051,6 +1054,7 @@ const { user, theme } = useStore(useShallow((s) => ({ user: s.user, theme: s.the
 
   {
     question: "Persist middleware",
+    difficulty: 'Medium',
     answer: `Zustand ships a persist middleware that saves your store to localStorage, AsyncStorage, SecureStorage or any custom storage. It restores state on app load (rehydration) and can version & migrate state across releases.
 
 Options worth knowing:
@@ -1527,6 +1531,7 @@ const useAuth = create(
 
   {
     question: "Middleware: immer, devtools, subscribeWithSelector",
+    difficulty: 'Hard',
     answer: `Zustand's "middleware" are functions that wrap the store creator to add behaviour.
 
 immer — write mutative-looking updates inside set((state) => { state.x = y }) and get safely immutable state. Great for deeply nested updates.
@@ -2027,6 +2032,7 @@ const useTodos = create(
 
   {
     question: "Zustand vs Redux vs Context",
+    difficulty: 'Medium',
     answer: `Decision guide based on real project trade-offs:
 
 Context — great when you need to pass a few values deep down. Cheap to start, but re-renders every consumer on any value change, so it struggles for frequently updating state.
@@ -2396,6 +2402,7 @@ Both Zustand + Redux work for both.
 
   {
     question: "Using Zustand outside React",
+    difficulty: 'Medium',
     answer: `Because the Zustand store lives outside React, you can read and update it from anywhere — effectively a shared observable.
 
 Use getState() to read, setState() to update, and subscribe() to react to changes.
@@ -2886,6 +2893,7 @@ unsub();`,
 
   {
     question: "Testing Zustand stores",
+    difficulty: 'Medium',
     answer: `Because Zustand stores are plain objects/functions, testing is straightforward.
 
 For actions, call them via setState or the exposed action and assert on getState(). You can also reset the store between tests by setting initial state again or by exporting a factory function so each test gets a fresh store.

@@ -1,6 +1,7 @@
 export const css = [
   {
     question: "Box model",
+    difficulty: 'Easy',
     answer: `Every element on a page is a rectangular box with four layers, from inside out: content, padding, border and margin.
 
 - Content is where text or child elements sit, controlled by width and height.
@@ -158,6 +159,7 @@ Different display values box model ko alag affect karte hain:
 
   {
     question: "Specificity and the cascade",
+    difficulty: 'Medium',
     answer: `When multiple CSS rules match the same element, the one that wins is decided by specificity, source order and importance.
 
 Specificity is calculated as (inline styles, IDs, classes/attributes/pseudo-classes, elements/pseudo-elements). A higher count beats a lower one. Inline style attribute beats most selectors (except !important). !important beats everything of the same source level but should be a last resort.
@@ -377,6 +379,7 @@ button        { color: green; } /* 0,0,1 */
 
   {
     question: "Flexbox",
+    difficulty: 'Medium',
     answer: `Flexbox is a one-dimensional layout system — items flow in either a row or a column. It solves alignment, spacing and ordering problems that were painful with floats.
 
 Container properties control the layout: display: flex, flex-direction (row/column), justify-content (main axis alignment), align-items (cross axis alignment), flex-wrap (wrap vs single line) and gap (spacing between items).
@@ -681,6 +684,7 @@ position: absolute child flex layout me skip ho jati hai — outside flow.
 
   {
     question: "CSS Grid",
+    difficulty: 'Medium',
     answer: `CSS Grid is a two-dimensional layout system — rows and columns at the same time. It's ideal for page layouts, image galleries and dashboards.
 
 Container: display: grid, grid-template-columns and grid-template-rows (sizes), gap for spacing, grid-template-areas for named regions.
@@ -1057,6 +1061,7 @@ Default stretch — item width fills column. max-width se cap kar sakte ho.
 
   {
     question: "Position: static, relative, absolute, fixed, sticky",
+    difficulty: 'Medium',
     answer: `position controls how an element is placed in the flow.
 
 static is the default — the element flows normally. top/right/bottom/left are ignored.
@@ -1335,6 +1340,7 @@ Flex/grid layout skip karte hain positioned absolute children.
 
   {
     question: "Responsive design and media queries",
+    difficulty: 'Medium',
     answer: `Responsive design means the UI adapts to different screen sizes, devices and input methods. Three tools do most of the work.
 
 First, flexible units — rem for typography, % and fr for widths, and min(), max(), clamp() for bounded fluid sizing.
@@ -1723,6 +1729,7 @@ Pehle fluid banao, phir break points add.
 
   {
     question: "Pseudo-classes and pseudo-elements",
+    difficulty: 'Medium',
     answer: `Pseudo-classes target an element in a particular state — :hover, :focus, :active, :checked, :disabled, :first-child, :nth-child(), :not(), :has().
 
 Pseudo-elements target a specific part of an element — ::before and ::after insert generated content, ::first-letter, ::first-line, ::placeholder, ::selection.
@@ -2084,6 +2091,7 @@ input::placeholder { color: var(--placeholder); }`,
 
   {
     question: "CSS variables (custom properties)",
+    difficulty: 'Medium',
     answer: `Custom properties, written as --name, are variables that live inside CSS. They are inherited down the DOM tree and can be overridden at any level, which makes them perfect for theming.
 
 You define them on a scope (often :root for global defaults), and read them with var(--name, fallback).
@@ -2504,6 +2512,7 @@ body { background: var(--bg); color: var(--text); }
 
   {
     question: "Transitions and animations",
+    difficulty: 'Medium',
     answer: `A CSS transition animates a property from one value to another when the property changes — for example, a hover color shift or a size change. Four knobs: property, duration, timing function (ease, ease-in-out, cubic-bezier) and delay.
 
 A CSS animation uses @keyframes and lets you define multi-step animations that can loop, pause and reverse without any trigger event. animation-name, duration, timing-function, delay, iteration-count, direction, fill-mode and play-state give you full control.
@@ -2937,6 +2946,7 @@ display: none pe animation pause. Element visible kiya tabhi play.
 
   {
     question: "Z-index and stacking context",
+    difficulty: 'Medium',
     answer: `z-index controls the stacking order of positioned elements, but only within the same stacking context. A new stacking context is created by properties like position with z-index, opacity less than 1, transform, filter, will-change and a few others.
 
 Inside a stacking context, elements are stacked by z-index. Outside, the parent's z-index decides where the whole subtree sits — a child's z-index: 999 cannot escape its parent's lower context.
@@ -3197,6 +3207,7 @@ mix-blend-mode: multiply creates context — tricky debug.
 
   {
     question: "Floats, clearfix and modern alternatives",
+    difficulty: 'Medium',
     answer: `Historically, float was the only way to make elements sit side by side. The common problem was that a container with only floated children collapsed to zero height — the "clearfix" hack (adding a ::after pseudo-element with content and clear:both) fixed it.
 
 Today, Flexbox and Grid are the standard for layout. float is now limited to its original purpose — wrapping text around a figure.
@@ -3430,6 +3441,7 @@ New:
 
   {
     question: "Units: px, em, rem, %, vw/vh, clamp",
+    difficulty: 'Medium',
     answer: `px is absolute — fixed regardless of context. Good for borders and small fixed sizes.
 
 em is relative to the element's own font-size — handy for padding on a button that should scale with its text.
@@ -3732,6 +3744,7 @@ h1 { font-size: 2rem; }                                    /* 32px */
 
   {
     question: "Writing scalable CSS (BEM, utility, CSS Modules)",
+    difficulty: 'Medium',
     answer: `Scalable CSS means CSS that stays maintainable as the project grows — no specificity wars, no accidental overrides, clear ownership.
 
 Three popular approaches:
@@ -4043,6 +4056,7 @@ import styles from './Card.module.css';
 
   {
     question: "Print styles and dark mode",
+    difficulty: 'Medium',
     answer: `Two common "contextual style" requests.
 
 For dark mode, prefer-color-scheme media query plus CSS variables is the modern pattern. Define tokens for background, text and accents; swap them in a @media (prefers-color-scheme: dark) block or a [data-theme='dark'] selector. Persist the user's choice in localStorage and set data-theme on <html>.

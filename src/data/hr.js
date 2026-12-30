@@ -1,6 +1,7 @@
 export const hr = [
   {
     question: "Tell me about yourself",
+    difficulty: 'Easy',
     answer: `Good morning/afternoon, and thank you for the opportunity.
 
 My name is Anuruddh Singh and I am based in Delhi, India. I have completed my B.Tech in Computer Science and Engineering, and I have around 5.6+ years of professional experience as a Software Engineer with a strong focus on frontend development.
@@ -189,6 +190,7 @@ Flow: Greeting → Name/location → Education → Experience/stack → Current 
 
   {
     question: "Why are you looking for a job change?",
+    difficulty: 'Easy',
     answer: `I am genuinely grateful for the experience and the learning I have gained in my current and previous organizations. Over the years, I have worked across travel-tech, banking, fintech, loyalty and healthcare domains, which has helped me grow both technically and professionally.
 
 At this stage, I am looking for an opportunity where I can take on a slightly bigger ownership role, contribute to larger-scale applications, and strengthen my expertise in frontend architecture and performance.
@@ -406,6 +408,7 @@ Yahan negative kuch nahi bolna hai. Tone positive rakho — current company me k
 
   {
     question: "What are your strengths?",
+    difficulty: 'Easy',
     answer: `My major strengths are problem solving, technical adaptability and ownership.
 
 First, I have strong hands-on experience in building scalable applications using React, React Native, JavaScript and TypeScript, so I can work on complex frontend features end-to-end.
@@ -666,6 +669,7 @@ End with one sentence tying strengths to role:
 
   {
     question: "What are your weaknesses?",
+    difficulty: 'Easy',
     answer: `Honestly, sometimes I spend more time than necessary exploring different technical approaches, because I want to pick the most efficient solution — especially for architecture-level decisions.
 
 I realized that delivering a practical solution within the deadline is equally important. So now I set a time-box for research, discuss options quickly with the team or tech lead, and then commit to one approach. Once the code is in, we can always iterate.
@@ -927,6 +931,7 @@ Weakness honest honi chahiye but non-fatal — kuch aisa jo aapne actually impro
 
   {
     question: "Why should we hire you?",
+    difficulty: 'Easy',
     answer: `I bring 5.6+ years of hands-on experience in building production-grade web and mobile applications using React, React Native, JavaScript, TypeScript, Redux and Node.js.
 
 I have shipped 20+ production features across travel-tech, banking, fintech, loyalty and healthcare, so I know how to work in different domains and move fast without breaking production.
@@ -1205,6 +1210,7 @@ Before interview:
 
   {
     question: "Where do you see yourself in 5 years?",
+    difficulty: 'Easy',
     answer: `In the short term, I want to deepen my expertise in frontend architecture, application performance and scalable system design, and improve my ability to make architectural decisions.
 
 In the next five years, I see myself in a technical leadership role — such as a Tech Lead or Engineering Lead — where I contribute to architecture decisions, mentor developers, and own the delivery of large product areas.
@@ -1453,6 +1459,7 @@ Answer short-term + long-term dono me divide karo. Short-term (1-2 years): "Tech
 
   {
     question: "Tell me about a challenging project",
+    difficulty: 'Easy',
     answer: `One of the most challenging projects I worked on was the end-to-end activity booking flow for a travel-tech platform at Ganit Softech, built on top of the Viator API.
 
 The flow had multiple interdependent steps — search results, availability checking, time-slot selection, traveller forms, mapping travellers to activities and a payment stepper. The tricky part was maintaining consistent state across these steps when API responses were dynamic and had many edge cases like unavailable slots, partial availability and different traveller rules per activity.
@@ -1753,6 +1760,7 @@ If interview is for role requiring specific skills, pick project showcasing thos
 
   {
     question: "How do you handle pressure and deadlines?",
+    difficulty: 'Easy',
     answer: `Pressure is a normal part of software work, especially with production releases and tight deadlines. My approach has three steps.
 
 First, I break the task into smaller parts and prioritize ruthlessly — what must ship today, what can ship tomorrow, what is nice-to-have.
@@ -1954,6 +1962,7 @@ Mera experience production bugs, overseas banking releases, aur overlapping prio
 
   {
     question: "Tell me about a conflict in a team and how you handled it",
+    difficulty: 'Easy',
     answer: `In one of my previous projects, there was a disagreement between me and a backend engineer about how to shape an API response. I needed a flat structure for a reusable UI component, while the backend preferred a nested response that matched the database model.
 
 Instead of pushing my view, I set up a 20-minute call. I showed how the nested response would force the frontend into extra transformation at multiple screens, which would hurt maintenance. The backend developer explained that changing the response affected other consumers.
@@ -2175,6 +2184,7 @@ Conflict ka answer bolne me teen cheezein yaad rakho: (1) Problem technical thi,
 
   {
     question: "What are your salary expectations?",
+    difficulty: 'Easy',
     answer: `I am looking for a package that is aligned with my 5.6+ years of experience, my core stack of React, React Native and TypeScript, current market standards for a Senior Software Engineer, and of course the responsibilities of this role.
 
 That said, I am open to discussing the full compensation structure — fixed, variable, ESOPs if any, and benefits — based on the overall opportunity. My priority is finding a role where I can contribute meaningfully and grow, so compensation is important but not the only factor.
@@ -2491,6 +2501,7 @@ Pehle range mat bolo — fatal mistake, locks you lower. Winning formula "Justif
 
   {
     question: "Do you have any questions for us?",
+    difficulty: 'Easy',
     answer: `Yes, I have a few, thank you for asking.
 
 First, could you walk me through what the first 3 months would look like for someone in this role — what would success look like?
@@ -2824,6 +2835,7 @@ Ye questions mujhe samajhne me help karenge ki main day one se kaise contribute 
 
   {
     question: "Why do you want to join our company?",
+    difficulty: 'Easy',
     answer: `From everything I read about your product and your engineering culture, three things stand out to me.
 
 First, the problem domain is interesting — it's the kind of product where frontend plays a meaningful role, not just a thin layer over APIs, and that matches what I enjoy most.
@@ -3134,6 +3146,7 @@ Isi liye main genuinely excited hoon is opportunity ke liye."
 
   {
     question: "What is full stack development?",
+    difficulty: 'Easy',
     answer: `Full stack development is the practice of building both the frontend (what the user sees) and the backend (what runs on the server) of an application, along with how they communicate.
 
 The frontend is the user interface — in modern web apps this is usually built with React, Next.js, Angular or Vue, with HTML, CSS, JavaScript or TypeScript. In a mobile app, it would be React Native, Flutter or native iOS/Android.
@@ -3432,6 +3445,7 @@ Full stack = Frontend + Backend + Database + Infrastructure + unka communication
 
   {
     question: "How do you keep yourself updated with new tech?",
+    difficulty: 'Easy',
     answer: `I follow a mix of focused and casual channels.
 
 For focused learning, I read the official docs when a new major version is released — like React 18/19, React Native new architecture, Next.js app router. I pair this with reading a couple of well-known blogs — Kent C. Dodds, Josh Comeau, Dan Abramov's older posts and the official React blog.
@@ -3790,6 +3804,7 @@ Specific, recent, hands-on.
 
   {
     question: "Describe your ideal work environment",
+    difficulty: 'Easy',
     answer: `My ideal environment has four qualities.
 
 First, clarity — clear goals, clear priorities, and honest conversations about trade-offs. Ambiguity is fine, chaos is not.
@@ -4090,6 +4105,7 @@ Senior: Influence + growth > titles.
 
   {
     question: "How do you handle feedback or criticism?",
+    difficulty: 'Easy',
     answer: `I try to treat feedback as a signal, not an attack. My approach has three steps.
 
 First, I listen fully without getting defensive — even if I disagree, I want to understand the other person's view first.
@@ -4359,6 +4375,7 @@ Concrete example: Code reviews me comments mili thi ki mera naming too verbose h
 
   {
     question: "Are you comfortable working in a startup / fast-paced environment?",
+    difficulty: 'Easy',
     answer: `Yes, I am genuinely comfortable with fast-paced environments, and I actually enjoy them.
 
 A lot of my work has been in startup-style settings — small teams, multiple stakeholders, tight timelines, direct ownership. In my current role at Ganit Softech I own the booking flow end-to-end, including interacting with product and design directly.
@@ -4641,6 +4658,7 @@ Main realistic bhi hoon — fast pace tabhi work karti hai jab team shortcuts av
 
   {
     question: "What is your notice period / when can you join?",
+    difficulty: 'Easy',
     answer: `My notice period is {your actual notice period — commonly 60 or 90 days}. I am open to initiating the process on my side and exploring an early exit or buy-out if the role fits, so we can target the earliest possible date.
 
 If this moves forward, please let me know your expected joining window and I will plan accordingly on my side.`,
@@ -4916,6 +4934,7 @@ Notice period question me diplomatically jawab dena hai: (1) Apna actual notice 
 
   {
     question: "What motivates you at work?",
+    difficulty: 'Easy',
     answer: `A few things motivate me, but if I had to rank them:
 
 First, impact — knowing the thing I'm building will actually be used by real users, and ideally measured. In my current role, seeing booking numbers or A/B test results after a release is deeply motivating.

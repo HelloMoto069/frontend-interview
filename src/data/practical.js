@@ -1,6 +1,7 @@
 export const practical = [
   {
     question: "How would you build a To-Do app in React? (design, components, state)",
+    difficulty: 'Medium',
     answer: `I would start by listing what the app actually does, then work backward to the component and state design.
 
 Requirements: add a todo, mark done, edit title, delete, filter (All / Active / Done), persist across reloads.
@@ -480,6 +481,7 @@ const TodoItem = React.memo(function TodoItem({ todo, onToggle, onDelete }) {
 
   {
     question: "How would you build a Weather app in React? (API, loading, errors, caching)",
+    difficulty: 'Medium',
     answer: `A real weather app has four interesting parts beyond just rendering the data: searching for a city, calling a weather API, handling loading/error states, and caching.
 
 Design:
@@ -908,6 +910,7 @@ function Weather() {
 
   {
     question: "How would you build a Date & Time clock / timer in React? (intervals, cleanup, precision)",
+    difficulty: 'Medium',
     answer: `I'd split this into two features because they have different needs — a live clock showing the current time, and a countdown or stopwatch timer.
 
 Live clock:
@@ -1330,6 +1333,7 @@ function Countdown({ seconds }) {
 
   {
     question: "Custom hook: useFetch (loading / error / abort)",
+    difficulty: 'Medium',
     answer: `A good useFetch hook captures a pattern that appears everywhere: start a request, track its lifecycle, cancel the previous one, and expose typed state.
 
 Design:
@@ -1743,6 +1747,7 @@ const { data, loading, error, refetch } = useFetch('/api/users');`,
 
   {
     question: "Custom hook: useLocalStorage (synced state across tabs)",
+    difficulty: 'Medium',
     answer: `useLocalStorage pairs a piece of React state with a localStorage key so it survives reloads and (bonus) can sync across browser tabs via the storage event.
 
 Design:
@@ -2184,6 +2189,7 @@ const [theme, setTheme] = useLocalStorage('theme', 'light');`,
 
   {
     question: "Infinite scroll with IntersectionObserver",
+    difficulty: 'Medium',
     answer: `Infinite scroll loads more content as the user approaches the bottom of a list. The clean way to implement it is with IntersectionObserver and a sentinel element.
 
 Design:
@@ -2674,6 +2680,7 @@ Infinite scroll IntersectionObserver + sentinel element se clean implement: (1) 
 
   {
     question: "Form validation: controlled inputs vs react-hook-form",
+    difficulty: 'Medium',
     answer: `A plain controlled-input approach is fine for small forms. For anything larger — multi-step, many fields, async validation — a dedicated library saves a lot of code.
 
 Controlled-input approach:
@@ -3123,6 +3130,7 @@ function Signup() {
 
   {
     question: "Modal / Dialog: Portal, focus trap, ESC to close",
+    difficulty: 'Medium',
     answer: `A good modal has four responsibilities: render above the normal tree, trap focus inside, restore focus to the trigger on close, and close on ESC + overlay click.
 
 Design:

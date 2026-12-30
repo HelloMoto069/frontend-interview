@@ -1,6 +1,7 @@
 export const projects = [
   {
     question: "Walk me through your current project (Ganit Softech — Travel-tech)",
+    difficulty: 'Medium',
     answer: `At Ganit Softech I'm a Senior Software Engineer on a travel-tech platform. The product lets users search and book flights, stays and activities, so the frontend is a React + TypeScript app with multiple complex booking funnels.
 
 My main scope is the end-to-end activity booking flow, built on top of the Viator API. I've built:
@@ -240,6 +241,7 @@ Current project walkthrough me structure maintain karo: (1) Company + role + pro
 
   {
     question: "Explain the A/B testing infrastructure you built",
+    difficulty: 'Medium',
     answer: `I built the A/B testing infrastructure from scratch in React + TypeScript. The goal was to run multiple experiments concurrently with consistent user bucketing, zero flicker on page load, and a simple API for other developers.
 
 Key pieces:
@@ -600,6 +602,7 @@ function pickVariant(userId, exp) {
 
   {
     question: "EasyRewardz — Bata Club loyalty app and Zence SDK",
+    difficulty: 'Medium',
     answer: `At EasyRewardz I was a React Native Developer working primarily on two things.
 
 Bata Club loyalty web app — I built the complete web application for the Bata Club customer-facing loyalty programme. This included membership flows, offers listing, redemption, LINE messaging integration, and a set of reusable UI components for consistency across the app. API wiring and error handling were part of my scope.
@@ -885,6 +888,7 @@ EasyRewardz project explain karo 2-4 main pieces me: (1) Bata Club loyalty web a
 
   {
     question: "One21 Connection — Caregem healthcare app",
+    difficulty: 'Medium',
     answer: `At One21 Connection I was a Senior Software Developer (Frontend) on contract, working on Caregem — a healthcare application for care coordination across patients, caregivers and providers. The stack was React on the web and React Native on mobile.
 
 My main deliverables:
@@ -1139,6 +1143,7 @@ One21 Connection project explain karo 4 deliverables me: (1) Welcome/onboarding 
 
   {
     question: "Clayfin — Overseas banking (Arab National Bank, Nayifat, Burgan Bank)",
+    difficulty: 'Medium',
     answer: `At Clayfin Technologies I worked on international banking applications for three overseas clients. The work was spread across web (React) and React Native mobile apps for each client.
 
 Arab National Bank (web banking):
@@ -1450,6 +1455,7 @@ Clayfin project explain karo structured way me: (1) Company context — overseas
 
   {
     question: "FabAlley Clone — Masai School project",
+    difficulty: 'Medium',
     answer: `FabAlley Clone was one of my team projects during the Masai School full-stack program. It's a women's clothing e-commerce clone built in React with a Node + Express + MongoDB backend.
 
 Features we built:
@@ -1756,6 +1762,7 @@ Academic/team project explain karo honestly without overselling: (1) Context —
 
   {
     question: "MonkeyBaat — React Native chat app (Firebase)",
+    difficulty: 'Medium',
     answer: `MonkeyBaat was a WhatsApp-style chat application I built with React Native and Firebase. It was a learning project but exercised a complete real-time stack.
 
 Features:
@@ -2122,6 +2129,7 @@ MonkeyBaat chat project explain karo structure me: (1) Project type (learning pr
 
   {
     question: "Nordstrom Clone — Shopping web app (vanilla stack)",
+    difficulty: 'Medium',
     answer: `Nordstrom Clone was a shopping web app I built using vanilla HTML, CSS, JavaScript and LocalStorage during the Masai program — before I had React in my toolkit.
 
 My contributions:
@@ -2429,6 +2437,7 @@ Nordstrom Clone project explain karo pre-React/vanilla JS fundamentals demonstra
 
   {
     question: "How do you approach starting a new project / feature?",
+    difficulty: 'Medium',
     answer: `A pattern I follow, regardless of the project size:
 
 1. Understand the user outcome first. What should the user be able to do? What problem are we solving? If the ask is unclear, I prefer a 15-minute sync with product / design before writing code.
@@ -2746,6 +2755,7 @@ Same flow activity booking flow pe use kiya tha Ganit me — feature complexity 
 
   {
     question: "How do you debug production bugs?",
+    difficulty: 'Medium',
     answer: `Production bugs are a different animal than dev bugs — you often can't reproduce them locally. My workflow has six steps.
 
 1. Confirm the scope — does the bug affect all users or a segment (browser, OS, region, specific accounts)? Sentry filters and session replay are invaluable here.
@@ -3090,6 +3100,7 @@ Production bugs ka 6-step workflow: (1) Scope confirm — sab users? segment? (b
 
   {
     question: "Pick one project and explain the technical decisions you made",
+    difficulty: 'Medium',
     answer: `I'll pick the activity booking flow at Ganit Softech because it had the most interesting decisions.
 
 Decision 1: State model before UI. The booking flow has 5–6 steps with interdependencies (slot → traveller → mapping → payment). I spent a day modelling a single BookingState object with discriminated union step status, instead of scattering state across step components. Result: steps became pure UI over that state, easy to jump between.

@@ -1,6 +1,7 @@
 export const html = [
   {
     question: "Semantic HTML and why it matters",
+    difficulty: 'Easy',
     answer: `Semantic HTML means using elements that describe the meaning of the content, not just the look — header, nav, main, section, article, aside, footer, figure, time, and so on.
 
 Three reasons this matters in real projects:
@@ -339,6 +340,7 @@ aria-hidden — hide from screen reader:
 
   {
     question: "Block vs inline vs inline-block",
+    difficulty: 'Easy',
     answer: `Block elements take the full width of their container, start on a new line, and respect width, height, margin and padding on all sides. Examples: div, p, h1, section.
 
 Inline elements sit within the text flow, take only as much width as needed, and ignore width/height. Vertical margin and padding are respected visually but don't push surrounding block boxes. Examples: span, a, strong, em.
@@ -595,6 +597,7 @@ HTML5 me:
 
   {
     question: "Forms, labels and accessibility",
+    difficulty: 'Medium',
     answer: `Every form control should have a proper <label> associated with it. Two ways: wrap the input inside the label, or use label htmlFor matching the input's id. Without a real label, screen readers announce nothing useful and clicks on the label don't focus the input.
 
 Use the right input types — email, tel, number, date, url — so browsers and mobile keyboards adjust automatically. Add autocomplete attributes so password managers and the browser can help users.
@@ -946,6 +949,7 @@ Red border without text — color-blind users lost.
 
   {
     question: "Difference between id, class and data attributes",
+    difficulty: 'Medium',
     answer: `id uniquely identifies a single element in a document. CSS selectors have higher specificity for id, JS can grab it with document.getElementById, and anchor links use # fragments.
 
 class is a reusable grouping — many elements can share the same class. CSS and JS use class selectors for styling and querying.
@@ -1246,6 +1250,7 @@ document.querySelector('[data-testid="save"]').dataset.analytics;`,
 
   {
     question: "What is DOM vs BOM vs CSSOM",
+    difficulty: 'Easy',
     answer: `DOM (Document Object Model) represents the page content as a tree of nodes — every element, attribute and text node. It's what you manipulate when you do document.querySelector or React updates the UI.
 
 CSSOM (CSS Object Model) is a similar tree, but of CSS — stylesheets, rules and computed styles. The browser combines DOM and CSSOM to produce the render tree, which it then lays out and paints.
@@ -1576,6 +1581,7 @@ history.pushState({}, '', '/new');                      // BOM`,
 
   {
     question: "Doctype and HTML5 semantic tags",
+    difficulty: 'Easy',
     answer: `The <!DOCTYPE html> declaration at the top of a page tells the browser to use standards mode. Without it, browsers fall back to quirks mode, which has inconsistent box models and quirky layout rules from older IE.
 
 HTML5 introduced semantic tags — header, nav, main, article, section, aside, footer, figure, figcaption, time, mark — plus media tags like audio, video, canvas, and form types like date, email, number.
@@ -1898,6 +1904,7 @@ document.querySelector('#modal').show();      // without backdrop
 
   {
     question: "Meta viewport and responsive HTML",
+    difficulty: 'Medium',
     answer: `The viewport meta tag tells the browser how to control the page's dimensions and scaling on different screen sizes. Without it, mobile browsers assume a desktop-width page and zoom it out, which breaks responsive design.
 
 The standard snippet is: width=device-width sets the viewport width to the device width, and initial-scale=1.0 sets the initial zoom level.
@@ -2193,6 +2200,7 @@ Use CSS visualViewport API or JS adjustments.
 
   {
     question: "Accessibility (a11y) basics",
+    difficulty: 'Medium',
     answer: `Accessibility means building sites that everyone can use, including people with disabilities. A few core practices cover 80% of value.
 
 Use semantic HTML as the first line of accessibility — real buttons, real links, real labels. ARIA is a fallback when native semantics aren't enough; "No ARIA is better than bad ARIA" is a well-known principle.
@@ -2599,6 +2607,7 @@ const [announcement, setAnnouncement] = useState('');
 
   {
     question: "Script loading: async vs defer",
+    difficulty: 'Medium',
     answer: `A plain <script src=...></script> blocks HTML parsing while it downloads and executes. This is the slowest option and should be avoided for scripts not critical above the fold.
 
 async downloads in parallel without blocking HTML parsing, then executes as soon as it's ready — which can be before DOMContentLoaded. Scripts run in whatever order they finish downloading. Use async for independent third-party scripts (analytics, ads) that don't depend on DOM or other scripts.
@@ -2901,6 +2910,7 @@ Strategies:
 
   {
     question: "Preload, prefetch, preconnect, prerender",
+    difficulty: 'Medium',
     answer: `These resource hints help the browser load things earlier or smarter.
 
 preconnect opens a connection to a third-party origin ahead of time (DNS, TCP, TLS), so when you actually fetch from it, the round-trip has already happened. Great for fonts, API hosts and critical CDNs.
@@ -3227,6 +3237,7 @@ import(/* webpackPrefetch: true */ './light.js');
 
   {
     question: "iframe, sandbox and security considerations",
+    difficulty: 'Medium',
     answer: `An iframe embeds another HTML document. By default it inherits a lot of capabilities, which can be risky with third-party content.
 
 The sandbox attribute restricts what the iframe can do. Adding sandbox with no value is the strictest — no scripts, no forms, no navigation. You then selectively re-enable with tokens like allow-scripts, allow-forms, allow-same-origin, allow-popups. Be careful combining allow-scripts and allow-same-origin — it effectively removes the sandbox for same-origin content.
@@ -3593,6 +3604,7 @@ Attacker can spoof messages.
 
   {
     question: "SEO basics in HTML",
+    difficulty: 'Medium',
     answer: `Three HTML pieces drive most on-page SEO.
 
 The <title> tag is the biggest signal and shows up in tabs and search results. Keep it under ~60 characters, descriptive, with primary keyword near the front.

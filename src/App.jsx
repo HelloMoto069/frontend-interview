@@ -6,12 +6,23 @@ import AnswerPanel from './components/AnswerPanel.jsx';
 import { useTheme } from './hooks/useTheme.js';
 import { SECTIONS, DATA } from './data/index.js';
 
+// Difficulty helper: default unlabeled questions to "Medium".
+export function getDifficulty(item) {
+  const raw = (item && item.difficulty) ? String(item.difficulty).trim() : '';
+  if (raw.toLowerCase() === 'easy') return 'Easy';
+  if (raw.toLowerCase() === 'hard') return 'Hard';
+  return 'Medium';
+}
+
+const DIFF_OPTIONS = ['All', 'Easy', 'Medium', 'Hard'];
+
 export default function App() {
   const { theme, toggle } = useTheme();
   const [screen, setScreen] = useState('home'); // 'home' | 'section'
   const [activeSection, setActiveSection] = useState(null); // section key
   const [homeQuery, setHomeQuery] = useState('');
   const [sectionQuery, setSectionQuery] = useState('');
+  const [difficultyFilter, setDifficultyFilter] = useState('All');
   const [selectedKey, setSelectedKey] = useState(null); // question key inside section
 
   // When global search has text, hide section grid and show results.
@@ -21,7 +32,7 @@ export default function App() {
     const out = [];
     SECTIONS.forEach((sec) => {
       (DATA[sec.key] || []).forEach((item) => {
-        const hay = (item.question + ' ' + (item.answer || '') + ' ' + (item.hinglish || '') + ' ' + (item.example || '')).toLowerCase();
+        const hay = (item.question || '').toLowerCase();
         if (hay.includes(q)) out.push({ section: sec, item });
       });
     });
@@ -30,14 +41,17 @@ export default function App() {
 
   const sectionItems = useMemo(() => {
     if (!activeSection) return [];
-    const list = (DATA[activeSection] || []).slice();
+    let list = (DATA[activeSection] || []).slice();
+    if (difficultyFilter !== 'All') {
+      list = list.filter((it) => getDifficulty(it) === difficultyFilter);
+    }
     const q = sectionQuery.trim().toLowerCase();
     if (!q) return list;
     return list.filter((it) => {
-      const hay = (it.question + ' ' + (it.answer || '') + ' ' + (it.hinglish || '') + ' ' + (it.example || '')).toLowerCase();
+      const hay = (it.question || '').toLowerCase();
       return hay.includes(q);
     });
-  }, [activeSection, sectionQuery]);
+  }, [activeSection, sectionQuery, difficultyFilter]);
 
   const activeSectionMeta = SECTIONS.find((s) => s.key === activeSection);
 
@@ -46,6 +60,7 @@ export default function App() {
     setScreen('section');
     setSelectedKey(null);
     setSectionQuery('');
+    setDifficultyFilter('All');
     window.scrollTo({ top: 0 });
   }
   function goHome() {
@@ -53,6 +68,7 @@ export default function App() {
     setActiveSection(null);
     setSelectedKey(null);
     setSectionQuery('');
+    setDifficultyFilter('All');
     window.scrollTo({ top: 0 });
   }
 
@@ -69,6 +85,7 @@ export default function App() {
     setActiveSection(sectionKey);
     setScreen('section');
     setSectionQuery('');
+    setDifficultyFilter('All');
     setSelectedKey(questionTitle);
     setHomeQuery('');
     window.scrollTo({ top: 0 });
@@ -99,6 +116,8 @@ export default function App() {
             items={sectionItems}
             query={sectionQuery}
             setQuery={setSectionQuery}
+            difficultyFilter={difficultyFilter}
+            setDifficultyFilter={setDifficultyFilter}
             selectedKey={selectedKey}
             setSelectedKey={setSelectedKey}
           />
@@ -207,7 +226,7 @@ function GroupedResults({ results, onOpenResult }) {
 }
 
 /* --------------- Section --------------- */
-function SectionView({ section, items, query, setQuery, selectedKey, setSelectedKey }) {
+function SectionView({ section, items, query, setQuery, difficultyFilter, setDifficultyFilter, selectedKey, setSelectedKey }) {
   const [isDesktop, setIsDesktop] = useState(
     typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches
   );
@@ -240,6 +259,16 @@ function SectionView({ section, items, query, setQuery, selectedKey, setSelected
                 placeholder={`Search in ${section.label}...`}
               />
             </div>
+            <select
+              className="diff-filter"
+              value={difficultyFilter}
+              onChange={(e) => setDifficultyFilter(e.target.value)}
+              aria-label="Filter by difficulty"
+            >
+              {DIFF_OPTIONS.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
             <span className="count">{items.length} questions</span>
           </div>
         </div>
@@ -255,10 +284,12 @@ function SectionView({ section, items, query, setQuery, selectedKey, setSelected
                 )}
                 {items.map((it) => {
                   const isOpen = selectedKey === it.question;
+                  const diff = getDifficulty(it);
+                  const diffClass = `diff-${diff.toLowerCase()}`;
                   return (
                     <React.Fragment key={it.question}>
                       <button
-                        className={`pill ${isOpen ? 'active' : ''}`}
+                        className={`pill ${diffClass} ${isOpen ? 'active' : ''}`}
                         onClick={() => togglePill(it.question)}
                         aria-pressed={isOpen}
                       >

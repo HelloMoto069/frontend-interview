@@ -1,6 +1,7 @@
 export const reduxQA = [
   {
     question: "What is Redux and why use it",
+    difficulty: 'Easy',
     answer: `Redux is a predictable state container for JavaScript applications. It centralises your state into a single store and enforces a one-way data flow for updates — components dispatch actions, reducers compute the next state, the store notifies subscribed components.
 
 The three core ideas:
@@ -270,6 +271,7 @@ const dispatch = useDispatch();
 
   {
     question: "Core concepts: Store, Actions, Reducers, Dispatch, Selectors",
+    difficulty: 'Medium',
     answer: `Store — a single JavaScript object holding the whole app state tree. Created with configureStore (or the legacy createStore).
 
 Action — a plain object describing what happened: { type: 'cart/itemAdded', payload: { id } }. Think of it as an event.
@@ -665,6 +667,7 @@ function Counter() {
 
   {
     question: "Redux Toolkit (RTK) and createSlice",
+    difficulty: 'Medium',
     answer: `Redux Toolkit is the official, modern way to write Redux. It solves the boilerplate complaint by combining action types, action creators and reducers into slices.
 
 Key pieces:
@@ -1097,6 +1100,7 @@ Before API call, update state optimistically. Rollback on error.
 
   {
     question: "Thunk middleware and async flow",
+    difficulty: 'Medium',
     answer: `Redux by default only handles synchronous actions. Thunk is a middleware that lets action creators return a function instead of an action object. That function receives dispatch and getState and can run async logic — fetch data, read state, dispatch multiple actions.
 
 Typical pattern: dispatch "pending", fetch data, dispatch "fulfilled" or "rejected" based on outcome.
@@ -1498,6 +1502,7 @@ const slice = createSlice({
 
   {
     question: "Redux middleware (how it works)",
+    difficulty: 'Hard',
     answer: `Middleware sits between dispatching an action and the moment that action reaches the reducer. It's a function with the signature store => next => action => ... that you can use to log, transform, pause, or spawn new actions.
 
 Middleware runs in the order you register them. configureStore adds sensible defaults (redux-thunk, serializableCheck, immutableCheck) but you can extend them via getDefaultMiddleware().concat(mw).
@@ -1873,6 +1878,7 @@ configureStore({
 
   {
     question: "Redux Persist and rehydration",
+    difficulty: 'Hard',
     answer: `Redux Persist saves your Redux state to storage (localStorage on web, AsyncStorage on React Native, MMKV via adapters) and reloads it on app start — this is called rehydration.
 
 Setup: wrap your root reducer with persistReducer, pass the persisted reducer to configureStore, and wrap your app in <PersistGate> which delays rendering until state has been rehydrated.
@@ -2282,6 +2288,7 @@ const persistor = persistStore(store);
 
   {
     question: "Normalizing state and entity adapter",
+    difficulty: 'Medium',
     answer: `When your state contains lists of entities (users, posts, orders), storing them as arrays becomes messy — lookups are O(n), updates require array scans, and nested data duplicates values.
 
 The fix is normalization: store entities in a dictionary keyed by id, with an array of ids for order. For example, state.users looks like { byId: { 1: {...}, 2: {...} }, allIds: [1, 2] }.
@@ -2687,6 +2694,7 @@ const sel = usersAdapter.getSelectors((s) => s.users);
 
   {
     question: "Memoized selectors with reselect",
+    difficulty: 'Hard',
     answer: `Reselect is a library for creating memoized selectors — they recompute only when their inputs change.
 
 A selector built with createSelector takes an array of input selectors and a result function. The result function runs only when at least one input selector returns a new value (by reference).
@@ -3027,6 +3035,7 @@ export const selectCartTotal = createSelector(
 
   {
     question: "React-Redux: useSelector and useDispatch",
+    difficulty: 'Medium',
     answer: `In React, you connect components to Redux with two hooks.
 
 useSelector takes a selector function and returns the selected piece of state. The component re-renders when the selector's return value changes by reference comparison (strict ===).
@@ -3417,6 +3426,7 @@ const vm = useSelector(selectUserVM);`,
 
   {
     question: "RTK Query vs Thunk for server state",
+    difficulty: 'Medium',
     answer: `For most apps, the big async workload is "fetch this API, cache it, re-fetch on focus, show loading/error". You can do this with thunks and slices, but you'll write the same boilerplate everywhere.
 
 RTK Query is a server-state layer that sits on top of Redux and solves this with hooks. You define endpoints, it auto-generates hooks like useGetUsersQuery and useUpdateUserMutation, manages caching by key, deduplicates in-flight requests, and supports polling, lazy queries, infinite scrolling and tag-based invalidation.
@@ -3841,6 +3851,7 @@ const { data, isLoading } = api.useGetUsersQuery();`,
 
   {
     question: "Redux vs Context API vs Zustand",
+    difficulty: 'Medium',
     answer: `All three can share state across components but shine in different places.
 
 Context API is built into React. It is great for low-frequency, truly global values — theme, locale, auth user. Any value change re-renders every consumer, so it is not ideal for frequently changing state.
@@ -4212,6 +4223,7 @@ Prop drilling pain. Lift to Context or state manager.
 
   {
     question: "Testing reducers and selectors",
+    difficulty: 'Medium',
     answer: `Reducers and selectors are pure functions, so they are among the easiest things to unit test.
 
 For reducers, call the reducer with a starting state and an action, and assert on the returned state. Immer-backed RTK reducers behave identically to normal pure reducers for testing purposes.
